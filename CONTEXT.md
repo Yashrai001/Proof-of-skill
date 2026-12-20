@@ -3,7 +3,7 @@
 > **Tagline:** *Don't Just Claim Skills. Prove Them.*  
 > **GitHub:** https://github.com/Yashrai001/Proof-of-skill  
 > **Last Updated:** 2026-12-20  
-> **Current Stage:** STAGE 3 — Backend Development (Tasks 1–2 foundation & 12 SQLAlchemy models complete; PostgreSQL `.env` & migration apply pending)  
+> **Current Stage:** STAGE 3 — Backend Development (Tasks 1–2 foundation & 12 SQLAlchemy models complete; Neon PostgreSQL 18.7 connected & verified; initial Alembic migration ready to generate)  
 > **Budget:** ₹0 (Free & Open-Source / Free-Tier Infrastructure)
 
 ---
@@ -80,4 +80,4 @@ d:\Proof-of-skill\
 - **"Never mark a feature visually verified without explicit confirmation from the developer."**
 
 ## Next Pending Task
-- Create `backend/.env` with PostgreSQL (local or Neon) credentials, run `alembic revision --autogenerate -m "initial schema"` and `alembic upgrade head`, then implement **Stage 3 Task 3: Authentication API (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`)**.
+- Generate & apply initial Alembic migration (`alembic revision --autogenerate -m "initial schema"` and `alembic upgrade head`) against the connected Neon PostgreSQL 18.7 database, then implement **Stage 3 Task 3: Authentication API (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`)**.

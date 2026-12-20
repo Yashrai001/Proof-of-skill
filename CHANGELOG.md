@@ -4,6 +4,14 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-20] — Neon PostgreSQL Connected & Verified
+### Updated
+- Configured Git-ignored `backend/.env` with existing Neon project `fragrant-firefly-30396969` (`postgresql+psycopg://` + `sslmode=require`) and generated 48-byte `JWT_SECRET_KEY`.
+- Verified live SQLAlchemy connection to **PostgreSQL 18.7**.
+- Updated `CONTEXT.md` & `TASKS.md`.
+
+---
+
 ## [2026-12-20] — Stage 3 Task 2: 12 SQLAlchemy ORM Models Implemented
 ### Added
 - `backend/app/models/`: `base.py` (UUID PK & timestamp mixins), `user.py`, `resume.py`, `education.py`, `experience.py`, `project.py`, `skill.py` (`SkillStatus` 5-state enum), `skill_evidence.py`, `assessment.py`, `coding_submission.py`, `interview_session.py`, `code_defense_session.py`, `assessment_report.py`.

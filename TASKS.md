@@ -32,7 +32,8 @@
 ## Pending (Stage 3 — Backend & Deployment)
 - [x] Initialize `backend/` foundation (FastAPI, `core/config.py`, `core/database.py`, `core/security.py`, Alembic config, `requirements.txt`, `.env.example`, `.gitignore`, `GET /api/health`) — imports, `bcrypt`, and JWT tests passed
 - [x] Implement 12 SQLAlchemy 2.x ORM models (`backend/app/models/`) + wire into `alembic/env.py` (all 12 tables & relationships verified in isolated in-memory test DB)
-- [ ] Configure `backend/.env`, verify live PostgreSQL connection, generate & apply initial Alembic migration
+- [x] Configure `backend/.env` (Git-ignored) with Neon PostgreSQL 18.7 (`fragrant-firefly-30396969`) & verify live SQLAlchemy connection
+- [ ] Generate & apply initial Alembic migration (`alembic revision --autogenerate` & `alembic upgrade head`)
 - [ ] Implement JWT + bcrypt auth endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`)
 - [ ] Implement local AI (Ollama, Faster-Whisper, Piper), `docker/` sandboxes (Python, C++, Java), Coding Arena execution, Rubric/Evidence Engine
 - [ ] Run `pytest` suite and integrate live APIs with `frontend/`
