@@ -3,7 +3,7 @@
 > **Product:** Proof-of-Skill — *Don't Just Claim Skills. Prove Them.*  
 > **Primary Sources:** [PRD.md](./PRD.md) | [design/README.md](./design/README.md) | [design/proof_of_skill_design_system.md](./design/proof_of_skill_design_system.md)  
 > **Developer Mode:** Solo Developer + AI Coding Agents  
-> **Current Stage:** STAGE 1 — Implementation Planning (No application code yet)
+> **Current Stage:** STAGE 2 — Frontend Development (5 / 12 pages implemented; Stage 3 backend pending)
 
 ---
 

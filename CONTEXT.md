@@ -3,7 +3,7 @@
 > **Tagline:** *Don't Just Claim Skills. Prove Them.*  
 > **GitHub:** https://github.com/Yashrai001/Proof-of-skill  
 > **Last Updated:** 2026-12-20  
-> **Current Stage:** STAGE 2 — Frontend Development (5 / 12 pages implemented & build verified)  
+> **Current Stage:** STAGE 2 — Frontend Development (8 / 12 pages implemented: 3 verified, 5 pending verification, 4 not implemented)  
 > **Budget:** ₹0 (Free & Open-Source / Free-Tier Infrastructure)
 
 ---
@@ -25,13 +25,25 @@
 - `/dashboard` → `DashboardPage.jsx`
 - `/settings` → `ProfileSettingsPage.jsx`
 - `/resumes` → `ResumeAnalysisPage.jsx`
+- `/job-analyzer` → `JobAnalyzerPage.jsx`
+- `/skill-graph` → `SkillGraphPage.jsx`
+- `/interview` → `InterviewPage.jsx`
 
-## Implemented Pages (5 / 12)
-- `LandingPage.jsx` — `IMPLEMENTED — VISUALLY VERIFIED`
-- `AuthPage.jsx` — `IMPLEMENTED — BUILD VERIFIED`
-- `DashboardPage.jsx` — `IMPLEMENTED — BUILD VERIFIED` (mock data in `frontend/src/data/dashboardMockData.js`)
-- `ProfileSettingsPage.jsx` — `IMPLEMENTED — BUILD VERIFIED`
-- `ResumeAnalysisPage.jsx` — `IMPLEMENTED — BUILD VERIFIED` (`design/resume-analysis/code.html`, 3-state workflow: Upload w/ drag-drop PDF/DOCX & 10MB validation, Extracted Review editable form, Skill Analysis w/ `Unverified`/`Self-Reported` badges, mock data in `frontend/src/data/resumeMockData.js`)
+## Implemented Pages (8 / 12)
+- `LandingPage.jsx` (`/`) — `COMPLETED AND VERIFIED`
+- `AuthPage.jsx` (`/login`, `/register`) — `COMPLETED AND VERIFIED` (auth API pending Stage 3)
+- `DashboardPage.jsx` (`/dashboard`) — `COMPLETED AND VERIFIED` (mock data in `frontend/src/data/dashboardMockData.js`)
+- `ProfileSettingsPage.jsx` (`/settings`) — `IMPLEMENTED — VERIFICATION PENDING`
+- `ResumeAnalysisPage.jsx` (`/resumes`) — `IMPLEMENTED — VERIFICATION PENDING`
+- `JobAnalyzerPage.jsx` (`/job-analyzer`) — `IMPLEMENTED — VERIFICATION PENDING`
+- `SkillGraphPage.jsx` (`/skill-graph`) — `IMPLEMENTED — VERIFICATION PENDING` (React Flow + status legend)
+- `InterviewPage.jsx` (`/interview`) — `IMPLEMENTED — VERIFICATION PENDING` (`design/ai-interview/code.html`, setup/room/completed states, countdown timer, conversation feed, empty validation, honest Stage 3 AI/Voice notice)
+
+## Not Implemented Pages (4 / 12)
+- `CodingArenaPage.jsx` (`/arena`) — Next recommended task
+- `CodeDefensePage.jsx` (`/code-defense/:submissionId`)
+- `AssessmentReportsPage.jsx` (`/reports`)
+- `ResumeStudioPage.jsx` (`/resume-studio`)
 
 ## Reusable Components (`frontend/COMPONENTS.md`)
 - **Layouts:** `Navbar`, `Sidebar`, `MainLayout`, `AuthLayout`
@@ -63,4 +75,4 @@ d:\Proof-of-skill\
 - **"Never mark a feature visually verified without explicit confirmation from the developer."**
 
 ## Next Pending Task
-- Implement **`JobAnalyzerPage.jsx`** (`/job-analyzer`) using `design/job-analyzer/code.html` and `MainLayout`, then wire `/job-analyzer` in `frontend/src/App.jsx`.
+- Implement **`CodingArenaPage.jsx`** (`/arena`) using `design/coding-arena/code.html` and Monaco Editor, then wire `/arena` in `frontend/src/App.jsx`.
