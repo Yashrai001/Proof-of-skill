@@ -4,6 +4,16 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-20] — ResumeAnalysisPage Implemented
+### Added
+- `frontend/src/data/resumeMockData.js` — Separated sample resume, extracted fields, skills (`Unverified`/`Self-Reported` only), and improvement suggestions.
+- `frontend/src/pages/ResumeAnalysisPage.jsx` — Converted `design/resume-analysis/code.html` into responsive React JSX with 3-state workflow switcher (Upload with drag-drop PDF/DOCX & 10MB validation, Extracted Review editable form, Skill Analysis), reusing `MainLayout`, `Card`, `Button`, `Input`, `StatusBadge`, `Loader`, and `EmptyState`.
+### Modified
+- `frontend/src/App.jsx` — Added `/resumes` route pointing to `ResumeAnalysisPage`.
+- `CONTEXT.md` & `TASKS.md` — Marked `ResumeAnalysisPage.jsx` as `IMPLEMENTED — BUILD VERIFIED` and updated next task to `JobAnalyzerPage.jsx`.
+
+---
+
 ## [2026-12-20] — ProfileSettingsPage Implemented
 ### Added
 - `frontend/src/pages/ProfileSettingsPage.jsx` — Converted `design/profile-settings/code.html` into responsive React JSX using `MainLayout`, `Card`, `Button`, `Input`, and `Modal`, with form validation, save/cancel local state, copy public proof link, connected profiles, privacy/2FA toggles, and delete account confirmation modal.

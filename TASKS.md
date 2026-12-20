@@ -1,7 +1,7 @@
 # Tasks: Proof-of-Skill
 
 > **Last Updated:** 2026-12-20  
-> **Current Stage:** STAGE 2 — Frontend Development (4 / 12 pages implemented & build verified)
+> **Current Stage:** STAGE 2 — Frontend Development (5 / 12 pages implemented & build verified)
 
 ---
 
@@ -13,7 +13,7 @@
 | 2 | `AuthPage.jsx` | `/login`, `/register` | `IMPLEMENTED — BUILD VERIFIED` | Yes (`npm run build`) | Not explicitly confirmed | Connect Stage 3 Auth API |
 | 3 | `DashboardPage.jsx` | `/dashboard` | `IMPLEMENTED — BUILD VERIFIED` | Yes (`npm run build`) | Not explicitly confirmed | Connect Stage 3 API; optional Navbar search/menus |
 | 4 | `ProfileSettingsPage.jsx` | `/settings` | `IMPLEMENTED — BUILD VERIFIED` | Yes (`npm run build`) | Pending developer confirmation | Connect Stage 3 Profile & Delete APIs |
-| 5 | `ResumeAnalysisPage.jsx` | `/resumes` | `NOT STARTED` | No | No | Implement from `design/resume-analysis/code.html` |
+| 5 | `ResumeAnalysisPage.jsx` | `/resumes` | `IMPLEMENTED — BUILD VERIFIED` | Yes (`npm run build`) | Pending developer confirmation | Connect Stage 3 Upload & Ollama analysis APIs |
 | 6 | `JobAnalyzerPage.jsx` | `/job-analyzer` | `NOT STARTED` | No | No | Implement from `design/job-analyzer/code.html` |
 | 7 | `SkillGraphPage.jsx` | `/skill-graph` | `NOT STARTED` | No | No | Implement from `design/skill-graph/code.html` (React Flow) |
 | 8 | `InterviewPage.jsx` | `/interview` | `NOT STARTED` | No | No | Implement from `design/ai-interview/code.html` |

@@ -3,7 +3,7 @@
 > **Tagline:** *Don't Just Claim Skills. Prove Them.*  
 > **GitHub:** https://github.com/Yashrai001/Proof-of-skill  
 > **Last Updated:** 2026-12-20  
-> **Current Stage:** STAGE 2 — Frontend Development (4 / 12 pages implemented & build verified)  
+> **Current Stage:** STAGE 2 — Frontend Development (5 / 12 pages implemented & build verified)  
 > **Budget:** ₹0 (Free & Open-Source / Free-Tier Infrastructure)
 
 ---
@@ -24,12 +24,14 @@
 - `/register` → `AuthPage.jsx`
 - `/dashboard` → `DashboardPage.jsx`
 - `/settings` → `ProfileSettingsPage.jsx`
+- `/resumes` → `ResumeAnalysisPage.jsx`
 
-## Implemented Pages (4 / 12)
-- `LandingPage.jsx` — `IMPLEMENTED — VISUALLY VERIFIED` (all 8 sections from `design/landing-page/code.html`, reuses `StatusBadge`)
-- `AuthPage.jsx` — `IMPLEMENTED — BUILD VERIFIED` (split-panel layout from `design/authentication/code.html`, `/login` & `/register`, validation, password toggle, reuses `Button`, `Input`, `Dropdown`, `StatusBadge`)
-- `DashboardPage.jsx` — `IMPLEMENTED — BUILD VERIFIED` (`design/dashboard/code.html`, 4 KPIs, SVG donut chart, recent activity, clickable assessments table + modal, 4 recommended activities, mock data in `frontend/src/data/dashboardMockData.js`, reuses `MainLayout`, `Card`, `Button`, `StatusBadge`, `Modal`)
-- `ProfileSettingsPage.jsx` — `IMPLEMENTED — BUILD VERIFIED` (`design/profile-settings/code.html`, identity summary, personal/academic form with validation & save/cancel, connected profiles, privacy/2FA checkboxes, delete account modal, reuses `MainLayout`, `Card`, `Button`, `Input`, `Modal`)
+## Implemented Pages (5 / 12)
+- `LandingPage.jsx` — `IMPLEMENTED — VISUALLY VERIFIED`
+- `AuthPage.jsx` — `IMPLEMENTED — BUILD VERIFIED`
+- `DashboardPage.jsx` — `IMPLEMENTED — BUILD VERIFIED` (mock data in `frontend/src/data/dashboardMockData.js`)
+- `ProfileSettingsPage.jsx` — `IMPLEMENTED — BUILD VERIFIED`
+- `ResumeAnalysisPage.jsx` — `IMPLEMENTED — BUILD VERIFIED` (`design/resume-analysis/code.html`, 3-state workflow: Upload w/ drag-drop PDF/DOCX & 10MB validation, Extracted Review editable form, Skill Analysis w/ `Unverified`/`Self-Reported` badges, mock data in `frontend/src/data/resumeMockData.js`)
 
 ## Reusable Components (`frontend/COMPONENTS.md`)
 - **Layouts:** `Navbar`, `Sidebar`, `MainLayout`, `AuthLayout`
@@ -61,4 +63,4 @@ d:\Proof-of-skill\
 - **"Never mark a feature visually verified without explicit confirmation from the developer."**
 
 ## Next Pending Task
-- Implement **`ResumeAnalysisPage.jsx`** (`/resumes`) using `design/resume-analysis/code.html` and `MainLayout`, then wire `/resumes` in `frontend/src/App.jsx`.
+- Implement **`JobAnalyzerPage.jsx`** (`/job-analyzer`) using `design/job-analyzer/code.html` and `MainLayout`, then wire `/job-analyzer` in `frontend/src/App.jsx`.
