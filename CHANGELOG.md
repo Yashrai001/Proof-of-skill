@@ -4,6 +4,44 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-20] — Stage 3 Task 4.3A: Database Persistence Implemented (Migration Pending Neon Approval)
+### Added
+- `backend/alembic/versions/b4c8e1a9d203_add_parsed_data_to_resumes.py` (`down_revision = 'da0149e6ed15'`) — Nullable `resumes.parsed_data` JSON column. **NOT applied to Neon yet (pending approval).**
+### Modified
+- `backend/app/models/resume.py` — Added nullable `parsed_data` JSON column.
+- `backend/app/api/resumes.py` — Single-transaction persistence of `parsed_data` snapshot, case-insensitive `Skill` upsert (new = `UNVERIFIED`; never downgrades `VERIFIED`/`PARTIALLY_VERIFIED`), and duplicate-checked `SkillEvidence` (`resume_claim`).
+- `CONTEXT.md` & `TASKS.md` — Recorded persistence implementation and `PENDING APPROVAL` status for Neon migration.
+### Verified
+- All isolated SQLite tests passed (snapshot, skill creation, `VERIFIED`/`PARTIALLY_VERIFIED` protection, `C++20`, idempotent repeat parse, cross-user `404`). Neon was **not** modified.
+
+---
+
+## [2026-12-20] — Stage 3 Task 4.3A Audit & C++20 Regex Fix
+### Fixed
+- `backend/app/services/resume_parser.py` — Updated skill token boundary regex to `(?<![A-Za-z0-9+#])...(?![A-Za-z0-9+#])` via shared `_has_skill_token()` and added `C++11`/`C++14`/`C++17` to `SKILL_CATALOG` so `C++20` no longer false-matches `C`.
+### Verified
+- 8 / 8 C/C++ regression tests passed (`C`, `C++`, `C++11`, `C++14`, `C++17`, `C++20`, `C, C++20`, unrelated text with `c`). All extracted skills remain strictly `UNVERIFIED`.
+- No models, migrations, or Neon schema changes made.
+
+---
+
+## [2026-12-20] — Stage 3 Task 4.3A: Structured Resume Parsing Implemented
+### Added
+- `backend/app/services/resume_parser.py` — Deterministic Python parser (Personal Info, Education, Experience, Projects, Certifications, Skills with case-insensitive dedup and strictly `UNVERIFIED` status).
+- Added `ResumeParseResponse` in `backend/app/schemas/resume.py` and JWT-protected `POST /api/resumes/{resume_id}/parse` in `backend/app/api/resumes.py` (reuses `extract_resume_text`, enforces ownership & path containment).
+### Fixed
+- Widened `PHONE_RE` in `resume_parser.py` to match `+91 98765 43210` format.
+### Verified
+- All synthetic parser tests (personal info, education, experience, projects, certifications, skills, empty text), repeated parsing, and cross-user 404 passed. Zero new dependencies or migrations required.
+
+---
+
+## [2026-12-20] — Stage 3 Task 4.2 Final Verification Audit: PASSED
+### Verified (Zero Source Changes Needed)
+- Executed Tests A–F + regressions in isolated SQLite + temp storage: Valid PDF (1p, 119 chars), Multi-page PDF (3p, 92 chars), Missing Auth (`401`), Invalid JWT (`401`), Path Traversal POSIX/Windows (`404`, no path leaked), Missing File (`404`, no path leaked), DOCX regression, Upload regression, Auth regression, Health endpoint, and OpenAPI verification — all **PASS**.
+
+---
+
 ## [2026-12-20] — Stage 3 Task 4.2: PDF/DOCX Resume Text Extraction
 ### Added
 - `backend/app/services/resume_extraction.py` — `pypdf` PDF & `python-docx` DOCX extraction (paragraphs + tables, `ocr_required` for scanned PDFs, encrypted/corrupted/empty handling, 200k char cap).

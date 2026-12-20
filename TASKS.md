@@ -37,7 +37,9 @@
 - [x] Implement JWT + bcrypt auth endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) & `get_current_user` dependency + `full_name` persistence migration `8f89e0fcd524` — verified in isolated test DB AND live Neon PostgreSQL 18.7
 - [x] Implement Resume Upload API (`POST /api/resumes/upload`, PDF/DOCX validation, 5 MB limit, UUID local dev storage, migration `da0149e6ed15` applied & verified on Neon)
 - [x] Implement PDF/DOCX resume text extraction (`POST /api/resumes/{resume_id}/extract`, `pypdf` + `python-docx`, scanned PDF `ocr_required`, ownership & path-traversal checks) — isolated tests passed
-- [ ] Implement structured resume parsing & Ollama AI skill extraction
+- [x] Implement deterministic structured resume parsing (`POST /api/resumes/{resume_id}/parse`) + `Resume.parsed_data` persistence + idempotent `Skill`/`SkillEvidence` upsert — tested on isolated SQLite
+- [ ] Apply Alembic migration `b4c8e1a9d203` (`add_parsed_data_to_resumes`) to Neon PostgreSQL (**PENDING APPROVAL**)
+- [ ] Implement Ollama AI skill extraction (Task 4.3B)
 - [ ] Implement local AI (Faster-Whisper, Piper), `docker/` sandboxes (Python, C++, Java), Coding Arena execution, Rubric/Evidence Engine
 - [ ] Run `pytest` suite and integrate live APIs with `frontend/`
 - [ ] Deploy FE (Cloudflare Pages), DB (Neon), BE (Render)

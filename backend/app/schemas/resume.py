@@ -26,3 +26,17 @@ class ResumeExtractionResponse(BaseModel):
     extracted_text: str
     warnings: list[str] = []
 
+
+class ResumeParseResponse(BaseModel):
+    resume_id: uuid.UUID
+    filename: str
+    file_type: str
+    extraction_status: str
+    personal_information: dict[str, str | None]
+    education: list[dict]
+    experience: list[dict]
+    projects: list[dict]
+    certifications: list[dict]
+    skills: list[dict[str, str]]
+    warnings: list[str] = []
+

@@ -18,6 +18,7 @@ class Resume(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     professional_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     personal_information: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    parsed_data: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
     # Uploaded file metadata (never stores raw bytes or absolute paths)
     original_filename: Mapped[str | None] = mapped_column(String(255), nullable=True)
