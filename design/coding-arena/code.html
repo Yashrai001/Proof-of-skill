@@ -1,0 +1,544 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coding Arena — Proof-of-Skill</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#6366F1',
+        'success': '#059669',
+        'on-success': '#1C1C1C',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+        'light-primary': '#4F46E5',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EEF2FF',
+        'light-on-primary-container': '#312E81',
+        'light-secondary': '#18181B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F4F4F6',
+        'light-on-secondary-container': '#27272A',
+        'light-background': '#FAFAFC',
+        'light-on-background': '#111827',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#F4F4F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F8FA',
+        'light-surface-container': '#F4F4F6',
+        'light-surface-container-high': '#ECECF0',
+        'light-surface-container-highest': '#E4E4E7',
+        'light-on-surface': '#111827',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'dark-primary': '#818CF8',
+        'dark-on-primary': '#1E1B4B',
+        'dark-primary-container': '#312E81',
+        'dark-on-primary-container': '#E0E7FF',
+        'dark-secondary': '#E4E4E7',
+        'dark-on-secondary': '#18181B',
+        'dark-secondary-container': '#27272A',
+        'dark-on-secondary-container': '#F4F4F5',
+        'dark-background': '#0B0B0F',
+        'dark-on-background': '#F4F4F5',
+        'dark-surface': '#111116',
+        'dark-surface-dim': '#0B0B0F',
+        'dark-surface-container-lowest': '#09090D',
+        'dark-surface-container-low': '#16161D',
+        'dark-surface-container': '#1C1C24',
+        'dark-surface-container-high': '#23232D',
+        'dark-surface-container-highest': '#2C2C38',
+        'dark-on-surface': '#F4F4F5',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#27272A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-light-secondary/30 z-30 lg:hidden" hidden aria-hidden="true"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" aria-label="Primary navigation" class="fixed inset-y-0 left-0 z-40 w-60 min-h-[1024px] bg-light-surface border-r border-light-outline-variant flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-14 px-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+          <a href="#" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+            <span class="w-7 h-7 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+            </span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tracking-tight">Proof-of-Skill</span>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation menu" class="lg:hidden p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation Links -->
+        <nav class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="#overview" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#my-resume" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg">My Resume</span>
+          </a>
+          <a href="#skill-graph" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+              <span data-design-text-token="label-lg">Skill Graph</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[20px] h-5 px-gutter-xs rounded-full bg-light-surface-container-high text-light-on-surface-variant font-body text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">24</span>
+            </span>
+          </a>
+          <a href="#ai-interview" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+            <span data-design-text-token="label-lg">AI Interview</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container font-body text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">code</span>
+            <span data-design-text-token="label-lg">Coding Arena</span>
+          </a>
+          <a href="#assessment-reports" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Assessment Reports</span>
+          </a>
+          <a href="#resume-studio" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_document</span>
+            <span data-design-text-token="label-lg">Resume Studio</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface font-body text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Bottom: User Profile -->
+      <div class="p-gutter-sm border-t border-light-outline-variant">
+        <a href="#settings" class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded hover:bg-light-surface-container transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md" class="font-body text-label-md">AM</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface truncate">Aarav Mehta</span>
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant truncate">Account settings</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant shrink-0" aria-hidden="true">unfold_more</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-20 h-14 bg-light-surface border-b border-light-outline-variant px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation menu" class="lg:hidden p-gutter-xs rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-body-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hidden sm:inline">Proof-of-Skill</span>
+            <span class="material-symbols-outlined text-[14px] text-light-outline hidden sm:inline" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Coding Arena</span>
+          </nav>
+        </div>
+
+        <!-- Global Search & Utilities -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="relative hidden md:flex items-center w-64 lg:w-72">
+            <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="global-search" type="search" aria-label="Search skills, assessments, or reports" placeholder="Search skills or assessments..." class="w-full pl-9 pr-12 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm placeholder:text-light-outline focus:outline-none focus:bg-light-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary transition-colors duration-state-change">
+            <kbd class="absolute right-2.5 px-1.5 py-0.5 rounded bg-light-surface border border-light-outline-variant font-mono text-label-sm text-light-on-surface-variant">⌘K</kbd>
+          </div>
+
+          <div class="relative">
+            <button id="notifications-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications (2 unread)" aria-expanded="false" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+              <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-primary"></span>
+            </button>
+
+            <div id="notifications-menu" hidden class="absolute right-0 mt-2 w-80 bg-light-surface border border-light-outline-variant rounded-md shadow-lg p-gutter-sm z-30">
+              <div class="px-gutter-sm py-gutter-xs border-b border-light-outline-variant flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Notifications</span>
+                <span data-design-text-token="label-sm" class="font-body text-label-sm text-light-primary">2 new</span>
+              </div>
+              <div class="divide-y divide-light-outline-variant">
+                <div class="p-gutter-sm hover:bg-light-surface-container-low rounded-sm">
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">C++ Memory Management verified at 91% confidence.</p>
+                  <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant mt-gutter-xs">2 hours ago</p>
+                </div>
+                <div class="p-gutter-sm hover:bg-light-surface-container-low rounded-sm">
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Resume Studio flagged 2 claims requiring proof.</p>
+                  <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant mt-gutter-xs">Yesterday</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative">
+            <button id="profile-btn" type="button" aria-label="Open profile menu" aria-expanded="false" class="inline-flex items-center gap-gutter-xs p-1 pr-gutter-sm rounded border border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="w-7 h-7 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                <span data-design-text-token="label-sm" class="font-body text-label-sm">AM</span>
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div id="profile-menu" hidden class="absolute right-0 mt-2 w-56 bg-light-surface border border-light-outline-variant rounded-md shadow-lg p-gutter-xs z-30">
+              <div class="px-gutter-sm py-gutter-sm border-b border-light-outline-variant">
+                <p data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Aarav Mehta</p>
+                <p data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant">aarav.mehta@iitb.ac.in</p>
+              </div>
+              <div class="py-gutter-xs flex flex-col">
+                <a href="#profile" class="px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-light-on-surface hover:bg-light-surface-container">User Profile</a>
+                <a href="#settings" class="px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-light-on-surface hover:bg-light-surface-container">Privacy &amp; Security</a>
+                <a href="#sign-out" class="px-gutter-sm py-gutter-xs rounded-sm text-body-sm text-error hover:bg-error-container">Sign out</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Coding Arena Content -->
+      <main class="flex-1 w-full max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg flex flex-col gap-gutter-md">
+
+        <!-- Arena Session Bar -->
+        <section class="bg-light-surface border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center gap-gutter-sm flex-wrap">
+              <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Algorithmic Verification: Sliding Window &amp; Binary Search</h1>
+              <span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-body text-label-sm whitespace-nowrap">
+                <span data-design-text-token="label-sm">Medium</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Challenge <span class="tabular-nums">1</span> of <span class="tabular-nums">3</span> · Passing all test cases unlocks AI Code Defense
+            </p>
+          </div>
+          <div class="flex items-center gap-gutter-md flex-wrap">
+            <div class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container border border-light-outline-variant">
+              <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">timer</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">28:40</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2.5 h-2.5 rounded-full bg-light-primary"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-light-outline-variant"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-light-outline-variant"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3-Panel IDE Workspace -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+
+          <!-- Left Panel: Problem Description -->
+          <article class="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">assignment</span>
+                <h2 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">1. Minimum Capacity to Ship Within D Days</h2>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">POS-ALG-204</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-md">
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface leading-relaxed text-pretty">
+                A conveyor belt has packages that must be shipped from one port to another within <code class="font-mono text-mono-sm px-1 py-0.5 rounded bg-light-surface-container text-light-on-surface">days</code> days. The <code class="font-mono text-mono-sm px-1 py-0.5 rounded bg-light-surface-container text-light-on-surface">i-th</code> package has a weight of <code class="font-mono text-mono-sm px-1 py-0.5 rounded bg-light-surface-container text-light-on-surface">weights[i]</code>.
+              </p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant leading-relaxed text-pretty">
+                Each day, packages are loaded onto the ship in the exact order given by <code class="font-mono text-mono-sm px-1 py-0.5 rounded bg-light-surface-container text-light-on-surface">weights</code>. You may not load more weight than the maximum weight capacity of the ship. Return the least weight capacity that ensures all packages ship within <code class="font-mono text-mono-sm px-1 py-0.5 rounded bg-light-surface-container text-light-on-surface">days</code> days.
+              </p>
+            </div>
+
+            <!-- Examples -->
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Examples</h3>
+              <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs font-mono text-mono-sm text-light-on-surface">
+                <div><span class="text-light-on-surface-variant">Input:</span> weights = [1,2,3,4,5,6,7,8,9,10], days = 5</div>
+                <div><span class="text-light-on-surface-variant">Output:</span> 15</div>
+                <div class="text-light-on-surface-variant font-body text-body-sm mt-gutter-xs">Explanation: Day 1: [1..5], Day 2: [6,7], Day 3: [8], Day 4: [9], Day 5: [10].</div>
+              </div>
+              <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-xs font-mono text-mono-sm text-light-on-surface">
+                <div><span class="text-light-on-surface-variant">Input:</span> weights = [3,2,2,4,1,4], days = 3</div>
+                <div><span class="text-light-on-surface-variant">Output:</span> 6</div>
+              </div>
+            </div>
+
+            <!-- Constraints -->
+            <div class="flex flex-col gap-gutter-sm">
+              <h3 data-design-text-token="label-lg" class="font-body text-label-lg text-light-on-surface">Constraints</h3>
+              <ul class="flex flex-col gap-gutter-xs text-body-sm text-light-on-surface-variant font-mono">
+                <li>1 ≤ days ≤ weights.length ≤ 5 × 10^4</li>
+                <li>1 ≤ weights[i] ≤ 500</li>
+                <li>Expected Complexity: O(n log(sum(weights)))</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Right Column: Code Editor + Execution Results -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+
+            <!-- Editor Card -->
+            <article class="bg-dark-surface border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+              <!-- Editor Toolbar -->
+              <header class="px-gutter-md py-gutter-sm bg-dark-surface-container border-b border-dark-outline-variant flex items-center justify-between gap-gutter-sm flex-wrap">
+                <div class="flex items-center gap-gutter-sm">
+                  <label for="lang-select" class="sr-only">Programming language</label>
+                  <select id="lang-select" class="px-gutter-sm py-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-body text-label-md focus:outline-none focus:ring-1 focus:ring-light-primary">
+                    <option value="cpp" selected>C++ 20</option>
+                    <option value="python">Python 3.12</option>
+                    <option value="java">Java 21</option>
+                  </select>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">solution.cpp</span>
+                </div>
+
+                <div class="flex items-center gap-gutter-sm">
+                  <button id="reset-code-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1.5 rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-body text-label-md hover:bg-dark-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+                    <span data-design-text-token="label-md">Reset</span>
+                  </button>
+                  <button id="run-tests-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-body text-label-md hover:bg-dark-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+                    <span data-design-text-token="label-md">Run Tests</span>
+                  </button>
+                  <button id="submit-solution-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary font-body text-label-md hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-md">Submit Solution</span>
+                  </button>
+                </div>
+              </header>
+
+              <!-- Monaco-Style Code Area -->
+              <div class="p-gutter-md bg-dark-surface-container-lowest font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-6">
+                <div class="grid grid-cols-[32px_1fr] gap-gutter-md">
+                  <div class="text-right text-dark-on-surface-variant select-none tabular-nums">
+                    <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div>
+                  </div>
+                  <pre id="code-display" class="text-dark-on-surface whitespace-pre">class Solution {
+public:
+  int shipWithinDays(vector&lt;int&gt;&amp; weights, int days) {
+    int low = *max_element(weights.begin(), weights.end());
+    int high = accumulate(weights.begin(), weights.end(), 0);
+
+    while (low &lt; high) {
+      int mid = low + (high - low) / 2;
+      int needed = 1, current = 0;
+      for (int w : weights) {
+        if (current + w &gt; mid) {
+          needed++;
+          current = 0;
+        }
+        current += w;
+      }
+      if (needed &lt;= days) high = mid;
+      else low = mid + 1;
+    }
+    return low;
+  }
+};</pre>
+                </div>
+              </div>
+            </article>
+
+            <!-- Bottom Execution & Test-Case Results Panel -->
+            <article class="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden flex flex-col">
+              <header class="px-gutter-md py-gutter-sm border-b border-light-outline-variant flex items-center justify-between gap-gutter-md flex-wrap">
+                <div class="flex items-center gap-gutter-sm" role="tablist" aria-label="Execution results">
+                  <button type="button" role="tab" aria-selected="true" class="result-tab px-gutter-sm py-1 rounded bg-light-primary-container text-light-on-primary-container font-body text-label-md" data-target="panel-tests">Test Cases (2/2)</button>
+                  <button type="button" role="tab" aria-selected="false" class="result-tab px-gutter-sm py-1 rounded text-light-on-surface-variant hover:bg-light-surface-container font-body text-label-md" data-target="panel-console">Console Output</button>
+                </div>
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-body text-label-sm whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                  <span data-design-text-token="label-sm">All sample cases passed · 12 ms</span>
+                </span>
+              </header>
+
+              <div id="panel-tests" class="p-gutter-md grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Case 1</span>
+                    <span class="text-on-success-container font-body text-label-sm">Passed</span>
+                  </div>
+                  <div class="font-mono text-mono-sm text-light-on-surface-variant">Output: 15 · Expected: 15</div>
+                </div>
+                <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Case 2</span>
+                    <span class="text-on-success-container font-body text-label-sm">Passed</span>
+                  </div>
+                  <div class="font-mono text-mono-sm text-light-on-surface-variant">Output: 6 · Expected: 6</div>
+                </div>
+              </div>
+
+              <div id="panel-console" hidden class="p-gutter-md font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container-low">
+                <div>[g++ -std=c++20] Compiled successfully in 310ms.</div>
+                <div class="text-on-success-container mt-gutter-xs">Runtime: 12 ms · Peak Memory: 26.4 MB · 0 sanitizer warnings.</div>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const openBtn = document.getElementById('open-sidebar-btn');
+      const closeBtn = document.getElementById('close-sidebar-btn');
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      function toggleSidebar(open) {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.toggle('-translate-x-full', !open);
+        backdrop.hidden = !open;
+      }
+      if (openBtn) openBtn.addEventListener('click', () => toggleSidebar(true));
+      if (closeBtn) closeBtn.addEventListener('click', () => toggleSidebar(false));
+      if (backdrop) backdrop.addEventListener('click', () => toggleSidebar(false));
+
+      const notifBtn = document.getElementById('notifications-btn');
+      const notifMenu = document.getElementById('notifications-menu');
+      const profileBtn = document.getElementById('profile-btn');
+      const profileMenu = document.getElementById('profile-menu');
+      if (notifBtn && notifMenu) {
+        notifBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const next = notifMenu.hidden;
+          notifMenu.hidden = !next;
+          notifBtn.setAttribute('aria-expanded', String(next));
+          if (profileMenu) profileMenu.hidden = true;
+        });
+      }
+      if (profileBtn && profileMenu) {
+        profileBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const next = profileMenu.hidden;
+          profileMenu.hidden = !next;
+          profileBtn.setAttribute('aria-expanded', String(next));
+          if (notifMenu) notifMenu.hidden = true;
+        });
+      }
+      document.addEventListener('click', () => {
+        if (notifMenu) notifMenu.hidden = true;
+        if (profileMenu) profileMenu.hidden = true;
+      });
+
+      document.querySelectorAll('.result-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.result-tab').forEach((t) => {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-light-primary-container', 'text-light-on-primary-container');
+            t.classList.add('text-light-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('bg-light-primary-container', 'text-light-on-primary-container');
+          tab.classList.remove('text-light-on-surface-variant');
+          const targetId = tab.dataset.target;
+          document.getElementById('panel-tests').hidden = targetId !== 'panel-tests';
+          document.getElementById('panel-console').hidden = targetId !== 'panel-console';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
