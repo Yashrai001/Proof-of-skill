@@ -3,7 +3,7 @@
 > **Tagline:** *Don't Just Claim Skills. Prove Them.*  
 > **GitHub:** https://github.com/Yashrai001/Proof-of-skill  
 > **Last Updated:** 2026-12-20  
-> **Current Stage:** STAGE 2 — Frontend Development (8 / 12 pages implemented: 3 verified, 5 pending verification, 4 not implemented)  
+> **Current Stage:** STAGE 3 — Backend Development (Tasks 1–2 foundation & 12 SQLAlchemy models complete; PostgreSQL `.env` & migration apply pending)  
 > **Budget:** ₹0 (Free & Open-Source / Free-Tier Infrastructure)
 
 ---
@@ -28,22 +28,27 @@
 - `/job-analyzer` → `JobAnalyzerPage.jsx`
 - `/skill-graph` → `SkillGraphPage.jsx`
 - `/interview` → `InterviewPage.jsx`
+- `/arena` → `CodingArenaPage.jsx`
+- `/code-defense/:submissionId` → `CodeDefensePage.jsx`
+- `/reports` → `AssessmentReportsPage.jsx`
+- `/resume-studio` → `ResumeStudioPage.jsx`
 
-## Implemented Pages (8 / 12)
+## Implemented Pages (12 / 12 — ALL FRONTEND PAGES IMPLEMENTED)
 - `LandingPage.jsx` (`/`) — `COMPLETED AND VERIFIED`
-- `AuthPage.jsx` (`/login`, `/register`) — `COMPLETED AND VERIFIED` (auth API pending Stage 3)
-- `DashboardPage.jsx` (`/dashboard`) — `COMPLETED AND VERIFIED` (mock data in `frontend/src/data/dashboardMockData.js`)
+- `AuthPage.jsx` (`/login`, `/register`) — `COMPLETED AND VERIFIED`
+- `DashboardPage.jsx` (`/dashboard`) — `COMPLETED AND VERIFIED`
 - `ProfileSettingsPage.jsx` (`/settings`) — `IMPLEMENTED — VERIFICATION PENDING`
 - `ResumeAnalysisPage.jsx` (`/resumes`) — `IMPLEMENTED — VERIFICATION PENDING`
 - `JobAnalyzerPage.jsx` (`/job-analyzer`) — `IMPLEMENTED — VERIFICATION PENDING`
 - `SkillGraphPage.jsx` (`/skill-graph`) — `IMPLEMENTED — VERIFICATION PENDING` (React Flow + status legend)
-- `InterviewPage.jsx` (`/interview`) — `IMPLEMENTED — VERIFICATION PENDING` (`design/ai-interview/code.html`, setup/room/completed states, countdown timer, conversation feed, empty validation, honest Stage 3 AI/Voice notice)
+- `InterviewPage.jsx` (`/interview`) — `IMPLEMENTED — VERIFICATION PENDING` (setup/room/completed, End Interview modal)
+- `CodingArenaPage.jsx` (`/arena`) — `IMPLEMENTED — VERIFICATION PENDING` (Monaco Editor, C++/Python/Java)
+- `CodeDefensePage.jsx` (`/code-defense/:submissionId`) — `IMPLEMENTED — VERIFICATION PENDING` (read-only Monaco viewer)
+- `AssessmentReportsPage.jsx` (`/reports`) — `IMPLEMENTED — VERIFICATION PENDING` (SVG Competency Radar, 7 dimensions, history table + modal)
+- `ResumeStudioPage.jsx` (`/resume-studio`) — `IMPLEMENTED — VERIFICATION PENDING` (2-column diff view, Accept/Reject/Remove Claim, live resume preview toggle)
 
-## Not Implemented Pages (4 / 12)
-- `CodingArenaPage.jsx` (`/arena`) — Next recommended task
-- `CodeDefensePage.jsx` (`/code-defense/:submissionId`)
-- `AssessmentReportsPage.jsx` (`/reports`)
-- `ResumeStudioPage.jsx` (`/resume-studio`)
+## Not Implemented Pages (0 / 12)
+- None — all 12 Stitch-designed frontend pages are implemented!
 
 ## Reusable Components (`frontend/COMPONENTS.md`)
 - **Layouts:** `Navbar`, `Sidebar`, `MainLayout`, `AuthLayout`
@@ -75,4 +80,4 @@ d:\Proof-of-skill\
 - **"Never mark a feature visually verified without explicit confirmation from the developer."**
 
 ## Next Pending Task
-- Implement **`CodingArenaPage.jsx`** (`/arena`) using `design/coding-arena/code.html` and Monaco Editor, then wire `/arena` in `frontend/src/App.jsx`.
+- Create `backend/.env` with PostgreSQL (local or Neon) credentials, run `alembic revision --autogenerate -m "initial schema"` and `alembic upgrade head`, then implement **Stage 3 Task 3: Authentication API (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`)**.

@@ -4,6 +4,67 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-20] — Stage 3 Task 2: 12 SQLAlchemy ORM Models Implemented
+### Added
+- `backend/app/models/`: `base.py` (UUID PK & timestamp mixins), `user.py`, `resume.py`, `education.py`, `experience.py`, `project.py`, `skill.py` (`SkillStatus` 5-state enum), `skill_evidence.py`, `assessment.py`, `coding_submission.py`, `interview_session.py`, `code_defense_session.py`, `assessment_report.py`.
+- Registered all 12 models in `backend/app/models/__init__.py` and `backend/alembic/env.py`.
+- Verified all 12 tables, foreign keys, and relationships in an isolated in-memory SQLite test DB.
+### Pending
+- Live PostgreSQL `.env` configuration, `alembic revision --autogenerate`, and `alembic upgrade head`.
+
+---
+
+## [2026-12-20] — Stage 3 Task 1: Backend Foundation Initialized
+### Added
+- `backend/` modular structure: `app/main.py` (`GET /api/health`, CORS), `app/core/config.py` (Pydantic Settings), `app/core/database.py` (SQLAlchemy 2.x + `get_db`), `app/core/security.py` (`bcrypt` + `pyjwt`), `alembic/` & `alembic.ini`, `requirements.txt`, `.env.example`, `.gitignore`.
+- Verified imports, `bcrypt` hashing/verification, JWT create/decode/invalid/expired rejection, and `health_check`.
+### Dependencies Installed (`backend/venv` — Python 3.14.3)
+- `fastapi-0.168.3`, `uvicorn-0.58.0`, `sqlalchemy-2.1.10`, `alembic-1.20.1`, `psycopg-3.3.10`, `pydantic-settings-2.16.4`, `pyjwt-2.15.1`, `bcrypt-5.1.0`.
+### Modified
+- `CONTEXT.md` & `TASKS.md` — Recorded Stage 3 Task 1 completion; PostgreSQL `.env` & live DB connection pending.
+
+---
+
+## [2026-12-20] — ResumeStudioPage Implemented (12 / 12 Frontend Pages Complete)
+### Added
+- `frontend/src/data/resumeStudioMockData.js` — Separated demo profile header and 3 evidence-grounded diff items.
+- `frontend/src/pages/ResumeStudioPage.jsx` — Converted `design/resume-studio/code.html` into responsive React JSX with 2-column diff view, Accept/Reject/Remove Claim/Schedule Verification actions, and toggled Live Resume Preview.
+### Modified
+- `frontend/src/App.jsx` — Added `/resume-studio` route pointing to `ResumeStudioPage`.
+- `CONTEXT.md` & `TASKS.md` — Marked **12 / 12 frontend pages implemented**; next milestone is visual verification & **Stage 3: Backend Development**.
+
+---
+
+## [2026-12-20] — AssessmentReportsPage Implemented
+### Added
+- `frontend/src/data/assessmentReportsMockData.js` — Separated demo 7-dimension rubric, strengths, improvements, and assessment history.
+- `frontend/src/pages/AssessmentReportsPage.jsx` — Converted `design/assessment-reports/code.html` into responsive React JSX with SVG Competency Radar, 7 evaluation bars, strengths/improvements cards, clickable Assessment History table + `Modal`.
+### Modified
+- `frontend/src/App.jsx` — Added `/reports` route pointing to `AssessmentReportsPage`.
+- `CONTEXT.md` & `TASKS.md` — Marked `AssessmentReportsPage.jsx` as `IMPLEMENTED — VERIFICATION PENDING` and updated next task to `ResumeStudioPage.jsx`.
+
+---
+
+## [2026-12-20] — CodeDefensePage Implemented
+### Added
+- `frontend/src/data/codeDefenseMockData.js` — Demo submission (`pos-alg-204-sub-1`), 3 sample defense questions, and 5 evaluation dimensions.
+- `frontend/src/pages/CodeDefensePage.jsx` — Read-only Monaco Editor viewer, unknown submission ID handling, 3-step defense workflow with answer preservation, empty validation, honest `Evaluation Pending` rubric (no fake scores).
+### Modified
+- `frontend/src/App.jsx` — Added `/code-defense/:submissionId` route pointing to `CodeDefensePage`.
+- `CONTEXT.md` & `TASKS.md` — Marked `CodeDefensePage.jsx` as `IMPLEMENTED — VERIFICATION PENDING` and updated next task to `AssessmentReportsPage.jsx`.
+
+---
+
+## [2026-12-20] — CodingArenaPage Implemented (Monaco Editor)
+### Added
+- `frontend/src/data/codingArenaMockData.js` — Languages (C++ 20, Python 3.12, Java 21) and 2 sample problems with starter code.
+- `frontend/src/pages/CodingArenaPage.jsx` — Converted `design/coding-arena/code.html` into responsive React JSX with `@monaco-editor/react`, problem switcher, per-language code preservation, reset, sample test cases/console tabs, and honest Stage 3 Docker sandbox notice.
+### Modified
+- `frontend/src/App.jsx` — Added `/arena` route pointing to `CodingArenaPage`.
+- `CONTEXT.md` & `TASKS.md` — Marked `CodingArenaPage.jsx` as `IMPLEMENTED — VERIFICATION PENDING` and updated next task to `CodeDefensePage.jsx`.
+
+---
+
 ## [2026-12-20] — InterviewPage Audit & End-Session Confirmation
 ### Modified
 - `frontend/src/pages/InterviewPage.jsx` — Added `Modal` confirmation dialog before ending an active interview early.

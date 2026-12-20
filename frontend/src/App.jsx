@@ -7,6 +7,10 @@ import ResumeAnalysisPage from './pages/ResumeAnalysisPage';
 import JobAnalyzerPage from './pages/JobAnalyzerPage';
 import SkillGraphPage from './pages/SkillGraphPage';
 import InterviewPage from './pages/InterviewPage';
+import CodingArenaPage from './pages/CodingArenaPage';
+import CodeDefensePage from './pages/CodeDefensePage';
+import AssessmentReportsPage from './pages/AssessmentReportsPage';
+import ResumeStudioPage from './pages/ResumeStudioPage';
 
 export default function App() {
   return (
@@ -21,6 +25,10 @@ export default function App() {
         <Route path="/job-analyzer" element={<JobAnalyzerPage />} />
         <Route path="/skill-graph" element={<SkillGraphPage />} />
         <Route path="/interview" element={<InterviewPage />} />
+        <Route path="/arena" element={<CodingArenaPage />} />
+        <Route path="/code-defense/:submissionId" element={<CodeDefensePage />} />
+        <Route path="/reports" element={<AssessmentReportsPage />} />
+        <Route path="/resume-studio" element={<ResumeStudioPage />} />
       </Routes>
     </BrowserRouter>
   );

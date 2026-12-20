@@ -1,0 +1,38 @@
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.core.config import settings
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup hooks can be added here (e.g., logging, warmup)
+    yield
+    # Shutdown hooks can be added here
+
+
+app = FastAPI(
+    title=settings.app_name,
+    version="0.1.0",
+    description="Backend API for Proof-of-Skill — Don't Just Claim Skills. Prove Them.",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get(f"{settings.api_prefix}/health", tags=["Health"])
+async def health_check() -> dict[str, str]:
+    """Basic health check endpoint (never exposes secrets or DB credentials)."""
+    return {
+        "status": "ok",
+        "service": settings.app_name,
+        "environment": settings.app_env,
+    }
+
