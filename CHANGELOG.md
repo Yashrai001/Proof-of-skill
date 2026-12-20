@@ -4,6 +4,28 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-20] — Stage 3 Task 4.3A Transaction Rollback Verified (Isolated SQLite)
+### Verified
+- Controlled `db.commit()` fault injection in isolated SQLite confirmed: safe HTTP `500` returned (no internal trace leaked), previous `parsed_data` snapshot unchanged, `0` partial `Skill`/`SkillEvidence` rows persisted, existing `VERIFIED` skill untouched, and DB session remained usable on subsequent parse.
+- Note: Rollback was verified in isolated SQLite (not via live fault injection on Neon).
+
+---
+
+## [2026-12-20] — Stage 3 Task 4.3A Live Neon Integration Verification: PASSED
+### Verified on Neon PostgreSQL 18.7 (`b4c8e1a9d203`)
+- Disposable users auth (`register` → `login` → `/api/auth/me`), Resume upload, Text extraction, Structured parsing (all 6 sections + `parsing_metadata`), JSON persistence (`resumes.parsed_data`), Skill persistence (`['C++', 'JavaScript', 'Python', 'React', 'SQL']`, zero false `C`, all `UNVERIFIED`), `SkillEvidence` (5 rows), Idempotency (2nd parse = zero duplicates), Ownership protection (`404`), and Cleanup (disposable accounts deleted via cascade) — all **PASS**.
+
+---
+
+## [2026-12-20] — Migration `b4c8e1a9d203` Applied & Verified on Neon
+### Verified
+- Executed `alembic upgrade head`: `da0149e6ed15` → `b4c8e1a9d203 (head)` on Neon PostgreSQL 18.7.
+- Confirmed `resumes.parsed_data` exists (`type: JSON`, `nullable: True`), `resumes` row count `0`.
+### Modified
+- `CONTEXT.md` & `TASKS.md` — Marked migration `b4c8e1a9d203` applied and verified.
+
+---
+
 ## [2026-12-20] — Stage 3 Task 4.3A: Database Persistence Implemented (Migration Pending Neon Approval)
 ### Added
 - `backend/alembic/versions/b4c8e1a9d203_add_parsed_data_to_resumes.py` (`down_revision = 'da0149e6ed15'`) — Nullable `resumes.parsed_data` JSON column. **NOT applied to Neon yet (pending approval).**

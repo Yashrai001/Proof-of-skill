@@ -3,7 +3,7 @@
 > **Tagline:** *Don't Just Claim Skills. Prove Them.*  
 > **GitHub:** https://github.com/Yashrai001/Proof-of-skill  
 > **Last Updated:** 2026-12-20  
-> **Current Stage:** STAGE 3 — Backend Development (Task 4.3A DB persistence implemented & tested on SQLite; migration `b4c8e1a9d203` **PENDING APPROVAL** to apply to Neon)  
+> **Current Stage:** STAGE 3 — Backend Development (Task 4.3A **COMPLETED AND VERIFIED** — live Neon integration passed; rollback verified in isolated SQLite)  
 > **Budget:** ₹0 (Free & Open-Source / Free-Tier Infrastructure)
 
 ---
@@ -80,4 +80,4 @@ d:\Proof-of-skill\
 - **"Never mark a feature visually verified without explicit confirmation from the developer."**
 
 ## Next Pending Task
-- Approve and apply migration `b4c8e1a9d203` (`add parsed_data to resumes`) to Neon PostgreSQL, then proceed to **Stage 3 Task 4.3B: Ollama AI Skill Extraction**.
+- **Stage 3 Task 4.3B: Ollama AI Skill Extraction** (not yet started).
