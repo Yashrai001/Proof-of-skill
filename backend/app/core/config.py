@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     # Comma-separated list of allowed CORS origins
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # Resume upload settings (local dev storage; non-durable on Render free tier)
+    resume_storage_dir: str = "storage/resumes"
+    max_resume_upload_bytes: int = 5 * 1024 * 1024  # 5 MB
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

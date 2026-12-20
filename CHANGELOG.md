@@ -4,6 +4,68 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-20] — Stage 3 Task 4.2: PDF/DOCX Resume Text Extraction
+### Added
+- `backend/app/services/resume_extraction.py` — `pypdf` PDF & `python-docx` DOCX extraction (paragraphs + tables, `ocr_required` for scanned PDFs, encrypted/corrupted/empty handling, 200k char cap).
+- Added `ResumeExtractionResponse` in `backend/app/schemas/resume.py` and JWT-protected `POST /api/resumes/{resume_id}/extract` in `backend/app/api/resumes.py` (ownership & path-traversal checks).
+### Dependencies Added
+- `pypdf-7.4.2`, `python-docx-1.2.0` (added to `backend/requirements.txt`).
+### Verified
+- OpenAPI routes, valid DOCX (paragraphs + tables), empty/corrupted DOCX, scanned/corrupted PDF, cross-user 404, and nonexistent ID 404 all passed in isolated tests. No new DB migration required.
+
+---
+
+## [2026-12-20] — Stage 3 Task 4.1: Resume Upload API Implemented
+### Added
+- `backend/app/schemas/resume.py` — `ResumeUploadResponse` (no `storage_key` or absolute paths exposed).
+- `backend/app/services/resume_storage.py` — Chunked streaming validation (`.pdf`/`.docx`, `%PDF-`/`PK\x03\x04` signatures, 5 MB max, non-empty, path-traversal sanitization, UUID keys, cleanup on failure).
+- `backend/app/api/resumes.py` — JWT-protected `POST /api/resumes/upload`.
+- `backend/alembic/versions/da0149e6ed15_add_resume_file_metadata.py` — Added `original_filename`, `storage_key`, `file_type`, `file_size_bytes`, `sha256_checksum`, `upload_status` to `resumes`.
+### Dependencies Added
+- `python-multipart-0.0.37` (added to `backend/requirements.txt`).
+### Verified
+- Applied `alembic upgrade head` on Neon (`da0149e6ed15 (head)`); verified all 6 new columns.
+- Passed OpenAPI, PDF/DOCX upload, path-traversal, `.txt`/bad-signature/empty/>5MB rejection tests.
+
+---
+
+## [2026-12-20] — Auth Improvement: `full_name` Persistence & Migration `8f89e0fcd524`
+### Added
+- `backend/alembic/versions/8f89e0fcd524_add_full_name_to_users.py` — Added non-nullable `users.full_name` (`String(255)`). Original migration `30d2fcbdecbc` untouched.
+### Modified
+- `backend/app/models/user.py` — Added `full_name` column.
+- `backend/app/schemas/auth.py` — Required, trimmed, non-empty `full_name` on `RegisterRequest`; exposed `full_name` on `UserResponse`.
+- `backend/app/api/auth.py` — Persisted `full_name` on registration.
+### Verified
+- Applied `alembic upgrade head` on Neon PostgreSQL 18.7 (`8f89e0fcd524 (head)`).
+- Isolated tests + live Neon integration test (`register` → `login` → `/api/auth/me` with `full_name`) passed; disposable account cleaned up.
+
+---
+
+## [2026-12-20] — Stage 3 Task 3: Authentication API Implemented & Tested
+### Added
+- `backend/app/schemas/auth.py` — `RegisterRequest`, `LoginRequest`, `UserResponse` (no password hash), `TokenResponse`.
+- `backend/app/api/deps.py` — Reusable `get_current_user` Bearer JWT dependency.
+- `backend/app/api/auth.py` — `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`.
+### Modified
+- `backend/app/main.py` — Registered `auth_router` under `/api`.
+- `CONTEXT.md` & `TASKS.md` — Marked Stage 3 Task 3 complete.
+### Verified
+- OpenAPI routes, schema validation, bcrypt hashing, duplicate email 409, login 200/401, Bearer JWT validation (missing/invalid/expired/unknown user 401), `/api/auth/me`, and `/api/health` all passed in isolated in-memory test DB.
+
+---
+
+## [2026-12-20] — Stage 3 Task 2 Complete: Initial Alembic Migration Applied
+### Added
+- `backend/alembic/versions/30d2fcbdecbc_initial_schema.py` — Initial migration covering all 12 SQLAlchemy models, UUID PKs, 15 FKs (`CASCADE`/`SET NULL`), 20 indexes, `uq_user_skill_name`, and `skill_status_enum`.
+### Verified on Neon PostgreSQL 18.7
+- `alembic upgrade head` succeeded; `alembic current` is `30d2fcbdecbc (head)`.
+- Confirmed `alembic_version` and all 12 application tables match `Base.metadata`.
+### Modified
+- `CONTEXT.md` & `TASKS.md` — Marked Stage 3 Task 2 complete; next task is Stage 3 Task 3 (Authentication API).
+
+---
+
 ## [2026-12-20] — Neon PostgreSQL Connected & Verified
 ### Updated
 - Configured Git-ignored `backend/.env` with existing Neon project `fragrant-firefly-30396969` (`postgresql+psycopg://` + `sslmode=require`) and generated 48-byte `JWT_SECRET_KEY`.

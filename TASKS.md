@@ -33,8 +33,11 @@
 - [x] Initialize `backend/` foundation (FastAPI, `core/config.py`, `core/database.py`, `core/security.py`, Alembic config, `requirements.txt`, `.env.example`, `.gitignore`, `GET /api/health`) — imports, `bcrypt`, and JWT tests passed
 - [x] Implement 12 SQLAlchemy 2.x ORM models (`backend/app/models/`) + wire into `alembic/env.py` (all 12 tables & relationships verified in isolated in-memory test DB)
 - [x] Configure `backend/.env` (Git-ignored) with Neon PostgreSQL 18.7 (`fragrant-firefly-30396969`) & verify live SQLAlchemy connection
-- [ ] Generate & apply initial Alembic migration (`alembic revision --autogenerate` & `alembic upgrade head`)
-- [ ] Implement JWT + bcrypt auth endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`)
-- [ ] Implement local AI (Ollama, Faster-Whisper, Piper), `docker/` sandboxes (Python, C++, Java), Coding Arena execution, Rubric/Evidence Engine
+- [x] Generate, review, apply & verify initial Alembic migration `30d2fcbdecbc` (`30d2fcbdecbc_initial_schema.py`) on Neon PostgreSQL 18.7 — 12/12 tables, 15 FKs, 20 indexes, `uq_user_skill_name`, and `skill_status_enum` verified
+- [x] Implement JWT + bcrypt auth endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) & `get_current_user` dependency + `full_name` persistence migration `8f89e0fcd524` — verified in isolated test DB AND live Neon PostgreSQL 18.7
+- [x] Implement Resume Upload API (`POST /api/resumes/upload`, PDF/DOCX validation, 5 MB limit, UUID local dev storage, migration `da0149e6ed15` applied & verified on Neon)
+- [x] Implement PDF/DOCX resume text extraction (`POST /api/resumes/{resume_id}/extract`, `pypdf` + `python-docx`, scanned PDF `ocr_required`, ownership & path-traversal checks) — isolated tests passed
+- [ ] Implement structured resume parsing & Ollama AI skill extraction
+- [ ] Implement local AI (Faster-Whisper, Piper), `docker/` sandboxes (Python, C++, Java), Coding Arena execution, Rubric/Evidence Engine
 - [ ] Run `pytest` suite and integrate live APIs with `frontend/`
 - [ ] Deploy FE (Cloudflare Pages), DB (Neon), BE (Render)

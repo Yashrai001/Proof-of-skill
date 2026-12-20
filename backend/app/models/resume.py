@@ -19,6 +19,14 @@ class Resume(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     professional_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     personal_information: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
+    # Uploaded file metadata (never stores raw bytes or absolute paths)
+    original_filename: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    storage_key: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
+    file_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    file_size_bytes: Mapped[int | None] = mapped_column(nullable=True)
+    sha256_checksum: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    upload_status: Mapped[str] = mapped_column(String(30), default="uploaded", nullable=False)
+
     user = relationship("User", back_populates="resumes")
     educations = relationship("Education", back_populates="resume", cascade="all, delete-orphan")
     experiences = relationship("Experience", back_populates="resume", cascade="all, delete-orphan")
