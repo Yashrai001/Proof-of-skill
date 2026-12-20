@@ -30,3 +30,4 @@ export const IMPROVEMENT_SUGGESTIONS = [
   'Attach assessment evidence for Docker and System Design before listing them as core strengths.',
   'Specify PostgreSQL indexing strategies used during the internship to support the latency claim.',
 ];
+
