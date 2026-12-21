@@ -4,6 +4,98 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-21] — Task 4.3B.5D: Deterministic `temperature=0` Fix & Live Retesting
+### Modified
+- `backend/app/services/ollama_skill_extractor.py` — Added `"options": {"temperature": 0}` to `/api/chat` payload.
+- `backend/tests/test_ollama_skill_extractor.py` — Asserted `payload["options"] == {"temperature": 0}`.
+- `TASKS.md`, `CONTEXT.md` — Recorded `PARTIALLY IMPLEMENTED` status and exact Pydantic failure.
+### Verified
+- Regression suite: `tests.test_ollama_client`, `tests.test_ai_schemas`, `tests.test_ollama_skill_extractor`, `tests.test_resume_ai_integration` → **`46 / 46 OK (0.692s)`**.
+- Live extraction (`3` sequential runs): `6.52s`, `6.45s`, `6.38s` — all returned `[]` deterministically. Diagnostic confirmed `qwen2.5:3b` extracted all 8 skills but wrote `"category": "Database"` (singular) instead of `"Databases"` for `PostgreSQL`, failing strict `literal_error` validation.
+- Full `parse_resume()` (`6.56s`, isolated SQLite): 7 deterministic skills persisted; `Python=VERIFIED` and `GraphQL=PARTIALLY_VERIFIED` preserved.
+- Failure fallback (`127.0.0.1:11499`): `2.06s`, 7 deterministic skills persisted.
+- Hardware: `FreeRAM_GB`: `1.93 → 1.92 GB`; VRAM: `2127/4096 MiB`.
+- `backend/.env`, `.env.example`, models, migrations, and Neon DB untouched; `OLLAMA_ENABLED=False` restored.
+
+---
+
+## [2026-12-21] — Task 4.3B.5B: Live Ollama Backend Integration Testing
+### Verified (In-Memory `ollama_enabled=True`, Isolated SQLite)
+- **Test A (Availability):** `check_ollama_availability()` → **`True` (`2.21s`)**.
+- **Test B (Live AI Extraction):** `extract_skills_with_ollama()` completed in **`13.65s`** and returned **`[]`** (likely rejected by strict `AISkillExtractionResult` validation — raw LLM output inspection needed in next step).
+- **Test C (Full `parse_resume()`):** Total latency **`13.69s`**, persisted 7 deterministic skills (`Python`, `JavaScript`, `React`, `FastAPI`, `PostgreSQL`, `Git`, `Docker`).
+- **Test D (Verification Protection):** Seeded `Python=VERIFIED` and `GraphQL=PARTIALLY_VERIFIED` both preserved unchanged; `8` DB skills, `7` `resume_claim` evidence rows (`assessment_id=None`).
+- **Test E (Failure Fallback):** Unreachable `http://127.0.0.1:11499` completed in **`2.07s`**, returning all 7 deterministic skills with zero error leakage.
+- **Test F (Hardware):** `FreeRAM_GB`: `2.64 → 1.97 GB`; GTX 1650 VRAM: `0 → 2127/4096 MiB`.
+- **Regression:** `tests.test_ollama_client`, `tests.test_ai_schemas`, `tests.test_ollama_skill_extractor`, `tests.test_resume_ai_integration` → **`46 / 46 OK (0.733s)`**.
+### Untouched
+- `backend/.env`, `backend/.env.example`, all Python/frontend source files, models, migrations, and Neon DB were **not** modified. In-memory settings restored (`OLLAMA_ENABLED=False`).
+
+---
+
+## [2026-12-21] — Task 4.3B.4C: Ollama Model Storage Migrated to `D:\ollama\models`
+### Completed & Verified
+- Stopped Ollama tray processes cleanly (`0` remaining) and copied `C:\Users\acer\.ollama\models` → `D:\ollama\models` via `robocopy /E /COPY:DAT` (exit code `1`; **`9` files / `1840.51 MB`** verified identical). Original `C:` backup kept intact.
+- Restarted `ollama serve` with `OLLAMA_MODELS=D:\ollama\models` explicitly set — confirmed `OLLAMA_MODELS:D:\\ollama\\models` in server startup config log.
+- Verified `ollama --version` (`0.40.25`), `ollama list` (`qwen2.5:3b`), and `GET /api/tags` (`1929912432` bytes).
+- Verified live `POST /api/chat` from `D:\ollama\models`: **`10.16s`**, **`100% GPU`** (`ollama ps`: `2.2 GB`, `4096` ctx, `llamacpp`; `nvidia-smi`: `2125/4096 MiB` VRAM, `86%` GPU util; `FreeRAM_GB`: `1.89 GB`).
+### Untouched
+- `backend/.env`, `backend/.env.example`, `backend/app/core/config.py`, all Python/frontend source files, models, migrations, and Neon DB were **not** modified. `OLLAMA_ENABLED` remains `False`.
+
+---
+
+## [2026-12-21] — Task 4.3B.4B: Local Ollama Installation & `qwen2.5:3b` Setup
+### Installed & Verified
+- Installed official **Ollama `0.40.25`** via `winget` (`Ollama.Ollama`, installer hash verified) at `C:\Users\acer\AppData\Local\Programs\Ollama\ollama.exe`.
+- Downloaded **`qwen2.5:3b`** (`1929912432` bytes / `1.9 GB`).
+- Verified `http://localhost:11434/api/tags` responds with `qwen2.5:3b`.
+- Verified live non-streaming `POST /api/chat`: cold load timed out at `120.2s` (while loading into VRAM); warm request succeeded in **`48.91s`**, running **`100% GPU`** (`ollama ps`: `2.2 GB`, `4096` ctx, `llamacpp`; `nvidia-smi`: `2125/4096 MiB` VRAM, `88%` GPU util; `FreeRAM_GB`: `1.75 GB`).
+### Known Gap
+- `OLLAMA_MODELS=D:\ollama\models` is set at User level, but the installer-launched tray app stored the model at `C:\Users\acer\.ollama\models` (`1840.51 MB`); `D:\ollama\models` is currently `0 MB`. Move + restart pending.
+### Untouched
+- `backend/.env`, `backend/.env.example`, `backend/app/core/config.py`, all Python/frontend source files, models, migrations, and Neon DB were **not** modified. `OLLAMA_ENABLED` remains `False`.
+
+---
+
+## [2026-12-21] — Task 4.3B.3B: Ollama AI Skill Extraction Pipeline Integration
+### Modified
+- `backend/app/api/resumes.py` — Added `_merge_skills()` (case-insensitive `casefold()`, deterministic category priority, new AI skills assigned `UNVERIFIED`) and `_run_ai_skill_extraction()` (safe sync-to-async bridge inside sync worker thread). Updated `POST /api/resumes/{resume_id}/parse` to end the initial read transaction (`db.rollback()`) before Ollama inference, re-fetch and revalidate ownership & file metadata (returning `404`/`409` if deleted/changed), merge deterministic + AI skills, and persist atomically via the existing `Skill`/`SkillEvidence` upsert loop.
+- `TASKS.md`, `CONTEXT.md` — Marked Task 4.3B.3 completed and verified (mocked automated tests; live Ollama verification pending).
+### Added
+- `backend/tests/test_resume_ai_integration.py` — 11 isolated SQLite integration & unit tests covering merging, fallback, `VERIFIED`/`PARTIALLY_VERIFIED` protection, idempotency, cross-user `404`, commit rollback, `db.rollback()` before AI, and deleted-resume revalidation.
+### Verified
+- `tests.test_resume_ai_integration` → **11 / 11 OK (0.351s)**.
+- Regression group (`tests.test_ollama_skill_extractor`, `tests.test_ai_schemas`, `tests.test_ollama_client`) → **35 / 35 OK (0.285s)**.
+- Zero migrations created; live Ollama verification **not** performed (Ollama not installed locally).
+
+---
+
+## [2026-12-21] — Task 4.3B.2C: Ollama Skill Extraction Service Unit Tests
+### Added
+- `backend/tests/test_ollama_skill_extractor.py` — 17 mocked `unittest.IsolatedAsyncioTestCase` tests covering input validation, availability gating, request payload format & `asyncio.to_thread()` usage, case-insensitive deduplication, invalid outer/inner responses, and network/HTTP/timeout errors.
+### Modified
+- `TASKS.md`, `CONTEXT.md` — Marked Task 4.3B.2C completed and verified (mocked automated tests); Task 4.3B.3 remains pending.
+### Verified
+- `python -m unittest tests.test_ollama_skill_extractor -v` → **17 / 17 OK (0.240s)**.
+- Regression group (`tests.test_ollama_skill_extractor`, `tests.test_ai_schemas`, `tests.test_ollama_client`) → **35 / 35 OK (0.265s)**.
+- Live Ollama verification **not** performed (Ollama not installed locally). Zero production-code changes.
+
+---
+
+## [2026-12-21] — Task 4.3B.2B: Ollama AI Skill Extraction Service
+### Added
+- `backend/app/services/ollama_skill_extractor.py` — `async def extract_skills_with_ollama(resume_text: str) -> list[dict[str, str]]` using stdlib `urllib.request` in `asyncio.to_thread()` against `POST /api/chat` (`stream: false`, `format: "json"`), input guards (non-string, empty/whitespace, `> 12_000` chars), `check_ollama_availability()` gate, untrusted `<resume_text>` delimiters, `AISkillExtractionResult` validation, case-insensitive deduplication, and silent `[]` fallback on errors.
+### Modified
+- `backend/app/core/config.py` — Added `ollama_inference_timeout_seconds: float = 60.0` (kept `ollama_timeout_seconds: float = 5.0`).
+- `backend/.env.example` — Added `OLLAMA_ENABLED`, `OLLAMA_BASE_URL`, `OLLAMA_MODEL`, `OLLAMA_TIMEOUT_SECONDS`, and `OLLAMA_INFERENCE_TIMEOUT_SECONDS=60` (`.env` untouched).
+- `TASKS.md`, `CONTEXT.md` — Marked Task 4.3B.2B implemented; Tasks 4.3B.2C and 4.3B.3 remain pending.
+### Verified
+- Syntax/import check passed (`inference_timeout= 60.0`).
+- `tests.test_ai_schemas` + `tests.test_ollama_client` regression → **18 / 18 OK (0.017s)**.
+- Live Ollama verification **not** performed (Ollama not installed locally).
+
+---
+
 ## [2026-12-20] — Task 4.3B.2A: Pydantic AI Response Schemas
 ### Added
 - `backend/app/schemas/ai.py` — `ExtractedSkillItem`, `AISkillExtractionResult` (`extra="forbid"`, `strict=True`, 9 approved categories, max 100 skills, no status/score/DB fields).

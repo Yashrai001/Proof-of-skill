@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from pathlib import Path
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
@@ -16,11 +17,60 @@ from app.schemas.resume import (
     ResumeParseResponse,
     ResumeUploadResponse,
 )
+from app.services.ollama_skill_extractor import extract_skills_with_ollama
 from app.services.resume_extraction import extract_resume_text
 from app.services.resume_parser import parse_resume_text
 from app.services.resume_storage import remove_stored_file, save_resume_file
 
 router = APIRouter(prefix="/resumes", tags=["Resumes"])
+
+
+def _merge_skills(
+    deterministic_skills: list[dict],
+    ai_skills: list[dict],
+) -> list[dict]:
+    """Merge AI-discovered skills into deterministic results without overwriting."""
+    merged = [dict(skill) for skill in deterministic_skills]
+    seen = {
+        str(skill.get("name", "")).strip().casefold()
+        for skill in merged
+        if str(skill.get("name", "")).strip()
+    }
+
+    for item in ai_skills:
+        if not isinstance(item, dict):
+            continue
+        name = str(item.get("name", "")).strip()
+        if not name:
+            continue
+        key = name.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        merged.append(
+            {
+                "name": name,
+                "category": item.get("category"),
+                "status": "UNVERIFIED",
+            }
+        )
+
+    return merged
+
+
+def _run_ai_skill_extraction(resume_text: str) -> list[dict]:
+    """Safely invoke the async Ollama skill extractor from a sync worker thread."""
+    try:
+        asyncio.get_running_loop()
+        # Avoid creating a nested event loop if unexpectedly called inside one.
+        return []
+    except RuntimeError:
+        pass
+
+    try:
+        return asyncio.run(extract_skills_with_ollama(resume_text))
+    except Exception:
+        return []
 
 
 @router.post(
@@ -120,7 +170,7 @@ def extract_resume(
 @router.post(
     "/{resume_id}/parse",
     response_model=ResumeParseResponse,
-    summary="Deterministically parse structured sections from an uploaded resume",
+    summary="Parse structured sections and skills from an uploaded resume",
 )
 def parse_resume(
     resume_id: uuid.UUID,
@@ -140,15 +190,20 @@ def parse_resume(
             detail="Resume has no uploaded file to parse.",
         )
 
+    initial_storage_key = resume.storage_key
+    initial_file_type = resume.file_type
+    initial_display_name = resume.original_filename or resume.title
+    user_id = current_user.id
+
     root_path = Path(settings.resume_storage_dir).resolve()
-    target_path = (root_path / resume.storage_key).resolve()
+    target_path = (root_path / initial_storage_key).resolve()
     if root_path not in target_path.parents or not target_path.is_file():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Stored resume file not found.",
         )
 
-    extraction = extract_resume_text(target_path, resume.file_type)
+    extraction = extract_resume_text(target_path, initial_file_type)
     if extraction.extraction_status == "error":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -158,13 +213,37 @@ def parse_resume(
     parsed = parse_resume_text(extraction.extracted_text)
     all_warnings = list(extraction.warnings) + list(parsed["warnings"])
 
+    # End the initial read transaction before potentially slow Ollama inference.
+    db.rollback()
+
+    ai_skills = _run_ai_skill_extraction(extraction.extracted_text)
+    merged_skills = _merge_skills(parsed["skills"], ai_skills)
+
+    # Re-fetch and revalidate ownership & metadata before persisting.
+    resume = db.get(Resume, resume_id)
+    if resume is None or resume.user_id != user_id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Resume not found.",
+        )
+    if not resume.storage_key or not resume.file_type:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Resume has no uploaded file to parse.",
+        )
+    if resume.storage_key != initial_storage_key or resume.file_type != initial_file_type:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Resume file changed during parsing. Please retry.",
+        )
+
     snapshot = {
         "personal_information": parsed["personal_information"],
         "education": parsed["education"],
         "experience": parsed["experience"],
         "projects": parsed["projects"],
         "certifications": parsed["certifications"],
-        "skills": parsed["skills"],
+        "skills": merged_skills,
         "parsing_metadata": {
             "parser_version": "1.0",
             "status": "completed",
@@ -175,17 +254,17 @@ def parse_resume(
         resume.parsed_data = snapshot
 
         evidence_ref = str(resume.id)
-        for item in parsed["skills"]:
+        for item in merged_skills:
             skill_name = item["name"].strip()
             existing_skill = db.scalar(
                 select(Skill).where(
-                    Skill.user_id == current_user.id,
+                    Skill.user_id == user_id,
                     func.lower(Skill.name) == skill_name.lower(),
                 )
             )
             if existing_skill is None:
                 skill = Skill(
-                    user_id=current_user.id,
+                    user_id=user_id,
                     name=skill_name,
                     category=item.get("category"),
                     status=SkillStatus.UNVERIFIED,
@@ -210,7 +289,7 @@ def parse_resume(
                         assessment_id=None,
                         evidence_type="resume_claim",
                         evidence_reference=evidence_ref,
-                        description=f"Extracted from resume: {resume.original_filename or resume.title}",
+                        description=f"Extracted from resume: {resume.original_filename or resume.title or initial_display_name}",
                     )
                 )
 
@@ -233,7 +312,7 @@ def parse_resume(
         experience=parsed["experience"],
         projects=parsed["projects"],
         certifications=parsed["certifications"],
-        skills=parsed["skills"],
+        skills=merged_skills,
         warnings=all_warnings,
     )
 

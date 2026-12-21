@@ -74,11 +74,12 @@ d:\Proof-of-skill\
 - Backend (`backend/`), Docker sandboxes (`docker/`), and Auth APIs are not started yet (Stage 3).
 - Shared `Navbar.jsx` does not yet include the Stitch search (`⌘K`), notifications dropdown, or profile menu dropdown.
 - **Not yet decided:** PDF export method (`jsPDF`/print vs `WeasyPrint`). Hardware confirmed: **8 GB RAM, NVIDIA GTX 1650 (4 GB VRAM)** → recommended local model `qwen2.5:3b` (Ollama **not installed** locally yet).
-- **Ollama Config (`backend/app/core/config.py`):** `OLLAMA_ENABLED=false`, `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_MODEL=qwen2.5:3b`, `OLLAMA_TIMEOUT_SECONDS=5.0`. Helper: `backend/app/services/ollama_client.py` (`check_ollama_availability()`). Tests: `backend/tests/test_ollama_client.py` (6/6 mocked tests passed).
+- **Live Ollama Integration (Task 4.3B.5D):** Added `"options": {"temperature": 0}` to `ollama_skill_extractor.py` (`46/46` mocked tests OK). Live `qwen2.5:3b` is now deterministic (`6.38–6.52s`, `1.92 GB` free RAM, `2127/4096 MiB` VRAM), extracted all 8 skills, **but** deterministically returned `"category": "Database"` (singular) instead of `"Databases"` (plural) for `PostgreSQL`, causing strict Pydantic rejection (`[]`). Fallback (`2.06s`) and `VERIFIED`/`PARTIALLY_VERIFIED` protection passed. Next fix: pass `AISkillExtractionResult.model_json_schema()` as Ollama `format`. `OLLAMA_ENABLED` remains **`False`**.
+- **Ollama Config (`backend/app/core/config.py`):** `OLLAMA_ENABLED=false`, `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_MODEL=qwen2.5:3b`, `OLLAMA_TIMEOUT_SECONDS=5.0`, `OLLAMA_INFERENCE_TIMEOUT_SECONDS=60.0`. Helpers: `backend/app/services/ollama_client.py` (`check_ollama_availability()`), `backend/app/services/ollama_skill_extractor.py` (`extract_skills_with_ollama()`). Integrated into `POST /api/resumes/{resume_id}/parse` (`backend/app/api/resumes.py`). Tests: `test_ollama_client` (6/6), `test_ai_schemas` (12/12), `test_ollama_skill_extractor` (17/17), `test_resume_ai_integration` (11/11) — **46/46 mocked tests passed**.
 
 ## Documentation Update Policy
 - **"After completing every meaningful implementation task, update CONTEXT.md, TASKS.md and CHANGELOG.md. Commit and push these changes to GitHub so future development sessions always begin with the latest project state."**
 - **"Never mark a feature visually verified without explicit confirmation from the developer."**
 
 ## Next Pending Task
-- **Stage 3 Task 4.3B.2B: Ollama Skill Extraction Service** (not yet started; Task 4.3B.2A schemas complete & verified).
+- **Live Ollama verification** (when Ollama + `qwen2.5:3b` are installed locally) or **next Stage 3 backend module** (Faster-Whisper, Piper, Docker sandboxes, Job Analyzer API).

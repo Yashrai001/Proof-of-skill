@@ -41,7 +41,9 @@
 - [x] Apply Alembic migration `b4c8e1a9d203` (`add_parsed_data_to_resumes`) to Neon PostgreSQL — verified `parsed_data JSON NULL` at `b4c8e1a9d203 (head)`
 - [x] **Task 4.3B.1:** Ollama configuration (`config.py`, disabled by default, `qwen2.5:3b`) & availability helper (`ollama_client.py`) + `backend/tests/test_ollama_client.py` — **COMPLETED AND VERIFIED (mocked automated tests; live Ollama verification pending)**
 - [x] **Task 4.3B.2A:** Strict Pydantic v2 AI response schemas (`backend/app/schemas/ai.py`) + `backend/tests/test_ai_schemas.py` — **COMPLETED AND VERIFIED (12/12 tests OK)**
-- [ ] **Task 4.3B.2B:** Ollama skill extraction service (`ollama_skill_extractor.py`)
-- [ ] Implement local AI (Faster-Whisper, Piper), `docker/` sandboxes (Python, C++, Java), Coding Arena execution, Rubric/Evidence Engine
+- [x] **Task 4.3B.2B:** Ollama skill extraction service (`backend/app/services/ollama_skill_extractor.py`, `ollama_inference_timeout_seconds = 60.0` in `config.py`, `.env.example` updated) — **COMPLETED AND VERIFIED (mocked automated tests; live Ollama verification pending)**
+- [x] **Task 4.3B.2C:** Unit tests for `ollama_skill_extractor.py` (`backend/tests/test_ollama_skill_extractor.py`) — **COMPLETED AND VERIFIED (17/17 OK; 35/35 regression OK; live Ollama verification pending)**
+- [x] **Task 4.3B.3:** Integrate Ollama AI skill extraction into resume parsing pipeline (`backend/app/api/resumes.py` `_merge_skills()`, `_run_ai_skill_extraction()`, `db.rollback()` before inference, re-fetch & revalidate before atomic commit) + `backend/tests/test_resume_ai_integration.py` — **COMPLETED AND VERIFIED (11/11 integration OK; 35/35 regression OK; live Ollama verification pending)**
+- [x] **Task 4.3B.5D:** Add `options.temperature=0` to `ollama_skill_extractor.py` & live retest — **PARTIALLY IMPLEMENTED** (`46/46` regression OK; latency improved to `6.38s–6.52s`; live `qwen2.5:3b` deterministically emits `'Database'` instead of `'Databases'` for `PostgreSQL`, failing strict `Literal` validation and returning `[]`; recommend passing `AISkillExtractionResult.model_json_schema()` as Ollama `format` in next task)
 - [ ] Run `pytest` suite and integrate live APIs with `frontend/`
 - [ ] Deploy FE (Cloudflare Pages), DB (Neon), BE (Render)
