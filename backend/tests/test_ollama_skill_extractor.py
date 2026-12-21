@@ -4,6 +4,7 @@ import urllib.error
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from app.core.config import settings
+from app.schemas.ai import AISkillExtractionResult
 from app.services.ollama_skill_extractor import (
     MAX_RESUME_TEXT_CHARS,
     extract_skills_with_ollama,
@@ -223,7 +224,7 @@ class TestOllamaSkillExtractor(unittest.IsolatedAsyncioTestCase):
         payload = json.loads(req.data.decode("utf-8"))
         self.assertEqual(payload["model"], "qwen2.5:3b")
         self.assertIs(payload["stream"], False)
-        self.assertEqual(payload["format"], "json")
+        self.assertEqual(payload["format"], AISkillExtractionResult.model_json_schema())
         self.assertEqual(payload["options"], {"temperature": 0})
         self.assertEqual(len(payload["messages"]), 2)
         self.assertEqual(payload["messages"][0]["role"], "system")

@@ -79,7 +79,7 @@ async def extract_skills_with_ollama(resume_text: str) -> list[dict[str, str]]:
     payload = {
         "model": settings.ollama_model,
         "stream": False,
-        "format": "json",
+        "format": AISkillExtractionResult.model_json_schema(),
         "options": {"temperature": 0},
         "messages": [
             {"role": "system", "content": _build_system_prompt()},

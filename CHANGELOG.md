@@ -4,6 +4,37 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-21] — Stage 3 – Task 5: Skills & Skill Graph API
+### Added
+- `backend/app/schemas/skill.py` — Pydantic response schemas (`SkillEvidenceResponse`, `SkillSummaryResponse`, `SkillListResponse`, `SkillDetailResponse`, `SkillGraphNode`, `SkillGraphEdge`, `SkillGraphResponse`).
+- `backend/app/api/skills.py` — JWT-protected `GET /api/skills` (status/category filters, pagination, grouped `SkillEvidence` counts to avoid N+1), `GET /api/skills/graph` (React Flow `skillNode` format matching `SkillGraphPage.jsx`, all 5 status labels, `edges: []` without fabricating relationships), and `GET /api/skills/{skill_id}` (ownership-enforced `404` + evidence list).
+- `backend/tests/test_skills_api.py` — 6 isolated SQLite tests covering empty state, filters, evidence counts, detail/evidence, cross-user `404`, all 5 statuses in graph, and route ordering (`/graph` before `/{skill_id}`).
+### Modified
+- `backend/app/main.py` — Registered `skills_router` under `/api`.
+- `TASKS.md`, `CONTEXT.md` — Marked Stage 3 – Task 5 completed and verified.
+### Verified
+- `tests.test_skills_api` → **6 / 6 OK (0.255s)**.
+- Existing backend regression (`test_ollama_client`, `test_ai_schemas`, `test_ollama_skill_extractor`, `test_resume_ai_integration`) → **46 / 46 OK**.
+- Zero migrations, zero `.env` changes, Neon untouched, no GitHub push.
+
+---
+
+## [2026-12-21] — Task 4.3B.5E: Structured Output Compatibility & Live Verification (COMPLETE)
+### Modified
+- `backend/app/services/ollama_skill_extractor.py` — Replaced `"format": "json"` with `"format": AISkillExtractionResult.model_json_schema()` (Option A, keeping `options.temperature=0`, `stream=False`, strict Pydantic validation, and unchanged public interface).
+- `backend/tests/test_ollama_skill_extractor.py` — Updated payload assertion to verify `payload["format"] == AISkillExtractionResult.model_json_schema()`.
+- `TASKS.md`, `CONTEXT.md` — Marked Task 4.3B.5E **`COMPLETED AND VERIFIED`**.
+### Verified
+- Ollama version: `0.40.25` (CLI & `GET /api/version`).
+- Regression suite: `tests.test_ollama_client`, `tests.test_ai_schemas`, `tests.test_ollama_skill_extractor`, `tests.test_resume_ai_integration` → **`46 / 46 OK (1.226s)`**.
+- Live extraction (`3` sequential runs): `6.99s`, `6.62s`, `6.62s` — all **3/3 returned identical 8/8 valid skills** (`Python`, `JavaScript`, `React`, `FastAPI`, `PostgreSQL`→`Databases`, `GraphQL`, `Docker`, `Git`).
+- Full `parse_resume()` (isolated SQLite): AI `6.58s`, total **`6.66s`**, merged **`8` skills** (AI-only `GraphQL` appended); `Python=VERIFIED` & `GraphQL=PARTIALLY_VERIFIED` preserved; `8` DB skills, `8` `resume_claim` evidence rows.
+- Failure fallback (`127.0.0.1:11499`): **`2.05s`**, `7` deterministic skills persisted.
+- Hardware: GTX 1650 VRAM `2127/4096 MiB`; `FreeRAM_GB` `0.50 → 0.35 GB` (note: low headroom with browser/IDE open).
+- `backend/.env`, `.env.example`, models, migrations, and Neon DB untouched; `OLLAMA_ENABLED=False` restored.
+
+---
+
 ## [2026-12-21] — Task 4.3B.5D: Deterministic `temperature=0` Fix & Live Retesting
 ### Modified
 - `backend/app/services/ollama_skill_extractor.py` — Added `"options": {"temperature": 0}` to `/api/chat` payload.
