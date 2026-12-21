@@ -73,11 +73,12 @@ d:\Proof-of-skill\
 ## Known Issues & Decisions
 - Backend (`backend/`), Docker sandboxes (`docker/`), and Auth APIs are not started yet (Stage 3).
 - Shared `Navbar.jsx` does not yet include the Stitch search (`⌘K`), notifications dropdown, or profile menu dropdown.
-- **Not yet decided:** Exact Ollama model (`llama3.1:8b` vs `qwen2.5-coder:7b`), PDF export method (`jsPDF`/print vs `WeasyPrint`).
+- **Not yet decided:** PDF export method (`jsPDF`/print vs `WeasyPrint`). Hardware confirmed: **8 GB RAM, NVIDIA GTX 1650 (4 GB VRAM)** → recommended local model `qwen2.5:3b` (Ollama **not installed** locally yet).
+- **Ollama Config (`backend/app/core/config.py`):** `OLLAMA_ENABLED=false`, `OLLAMA_BASE_URL=http://localhost:11434`, `OLLAMA_MODEL=qwen2.5:3b`, `OLLAMA_TIMEOUT_SECONDS=5.0`. Helper: `backend/app/services/ollama_client.py` (`check_ollama_availability()`). Tests: `backend/tests/test_ollama_client.py` (6/6 mocked tests passed).
 
 ## Documentation Update Policy
 - **"After completing every meaningful implementation task, update CONTEXT.md, TASKS.md and CHANGELOG.md. Commit and push these changes to GitHub so future development sessions always begin with the latest project state."**
 - **"Never mark a feature visually verified without explicit confirmation from the developer."**
 
 ## Next Pending Task
-- **Stage 3 Task 4.3B: Ollama AI Skill Extraction** (not yet started).
+- **Stage 3 Task 4.3B.2B: Ollama Skill Extraction Service** (not yet started; Task 4.3B.2A schemas complete & verified).

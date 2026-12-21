@@ -39,7 +39,9 @@
 - [x] Implement PDF/DOCX resume text extraction (`POST /api/resumes/{resume_id}/extract`, `pypdf` + `python-docx`, scanned PDF `ocr_required`, ownership & path-traversal checks) — isolated tests passed
 - [x] Implement deterministic structured resume parsing (`POST /api/resumes/{resume_id}/parse`) + `Resume.parsed_data` persistence + idempotent `Skill`/`SkillEvidence` upsert — **COMPLETED AND VERIFIED** (live Neon end-to-end passed; rollback verified in isolated SQLite, not live Neon fault injection)
 - [x] Apply Alembic migration `b4c8e1a9d203` (`add_parsed_data_to_resumes`) to Neon PostgreSQL — verified `parsed_data JSON NULL` at `b4c8e1a9d203 (head)`
-- [ ] Implement Ollama AI skill extraction (Task 4.3B)
+- [x] **Task 4.3B.1:** Ollama configuration (`config.py`, disabled by default, `qwen2.5:3b`) & availability helper (`ollama_client.py`) + `backend/tests/test_ollama_client.py` — **COMPLETED AND VERIFIED (mocked automated tests; live Ollama verification pending)**
+- [x] **Task 4.3B.2A:** Strict Pydantic v2 AI response schemas (`backend/app/schemas/ai.py`) + `backend/tests/test_ai_schemas.py` — **COMPLETED AND VERIFIED (12/12 tests OK)**
+- [ ] **Task 4.3B.2B:** Ollama skill extraction service (`ollama_skill_extractor.py`)
 - [ ] Implement local AI (Faster-Whisper, Piper), `docker/` sandboxes (Python, C++, Java), Coding Arena execution, Rubric/Evidence Engine
 - [ ] Run `pytest` suite and integrate live APIs with `frontend/`
 - [ ] Deploy FE (Cloudflare Pages), DB (Neon), BE (Render)

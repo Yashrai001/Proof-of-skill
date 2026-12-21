@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     resume_storage_dir: str = "storage/resumes"
     max_resume_upload_bytes: int = 5 * 1024 * 1024  # 5 MB
 
+    # Optional local Ollama AI integration (disabled by default)
+    ollama_enabled: bool = False
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:3b"
+    ollama_timeout_seconds: float = 5.0
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

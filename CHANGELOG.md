@@ -4,6 +4,34 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-20] — Task 4.3B.2A: Pydantic AI Response Schemas
+### Added
+- `backend/app/schemas/ai.py` — `ExtractedSkillItem`, `AISkillExtractionResult` (`extra="forbid"`, `strict=True`, 9 approved categories, max 100 skills, no status/score/DB fields).
+- `backend/tests/test_ai_schemas.py` — 12 `unittest` cases.
+### Verified
+- `test_ai_schemas` → **12 / 12 OK (0.005s)**; `test_ollama_client` regression → **6 / 6 OK (0.015s)**.
+
+---
+
+## [2026-12-20] — Task 4.3B.1 Permanent Unit Tests Added
+### Added
+- `backend/tests/test_ollama_client.py` — 6 mocked `unittest` cases (disabled, HTTP 200, URLError, timeout, HTTP 500, trailing slash handling).
+### Verified
+- `python -m unittest tests.test_ollama_client -v` → **6 / 6 OK (0.011s)**. No live Ollama server required; Task 4.3B.1 marked **`COMPLETED AND VERIFIED (mocked automated tests; live Ollama verification pending)`**.
+
+---
+
+## [2026-12-20] — Stage 3 Task 4.3B.1: Ollama Configuration & Availability Helper
+### Added
+- `backend/app/services/ollama_client.py` — `async def check_ollama_availability() -> bool` using stdlib `urllib.request` in `asyncio.to_thread` (zero new deps).
+### Modified
+- `backend/app/core/config.py` — Added `ollama_enabled` (`False`), `ollama_base_url` (`http://localhost:11434`), `ollama_model` (`qwen2.5:3b`), `ollama_timeout_seconds` (`5.0`).
+- `CONTEXT.md` & `TASKS.md` — Recorded Task 4.3B.1, hardware (8 GB RAM, GTX 1650 4 GB VRAM), and `qwen2.5:3b`.
+### Verified
+- 5 / 5 mocked tests passed (disabled, HTTP 200, URLError, timeout, HTTP 500) + parser regression passed. **Not yet verified against a real Ollama server** (Ollama not installed locally).
+
+---
+
 ## [2026-12-20] — Stage 3 Task 4.3A Transaction Rollback Verified (Isolated SQLite)
 ### Verified
 - Controlled `db.commit()` fault injection in isolated SQLite confirmed: safe HTTP `500` returned (no internal trace leaked), previous `parsed_data` snapshot unchanged, `0` partial `Skill`/`SkillEvidence` rows persisted, existing `VERIFIED` skill untouched, and DB session remained usable on subsequent parse.
