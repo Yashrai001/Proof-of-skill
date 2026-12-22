@@ -4,6 +4,22 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-22] — Stage 3 – Task 6: Stateless Job Analyzer & Skill Gap API
+### Added
+- `backend/app/schemas/job.py` — `JobAnalyzeRequest` (strict validation, `description` 20–12,000 chars, optional `title`/`company` max 200 chars), `JobSkillItem`, `JobMatchItem`, `JobMatchCounts`, `JobAnalyzeResponse`.
+- `backend/app/services/job_analyzer.py` — Deterministic JD extraction reusing `SKILL_CATALOG`/`_has_skill_token()`, conservative `SKILL_ALIASES` map (preserving `Java≠JavaScript`, `C≠C++`, `React≠React Native`, `Python≠PyTorch`), deterministic-priority merge, exact weights (`1.00 / 0.50 / 0.15 / 0.15 / 0.00`), clamped `0..100` score, empty-JD handling.
+- `backend/app/api/jobs.py` — Sync JWT-protected `POST /api/jobs/analyze` (`db.rollback()` before optional Ollama inference, user-scoped read-only skill query, zero DB writes).
+- `backend/tests/test_jobs_api.py` — 6 isolated SQLite tests covering validation, aliases & distinctions, merge priority, empty skills, weighted scoring/buckets, isolation, read-only guarantee, AI extraction & failure fallback.
+### Modified
+- `backend/app/main.py` — Registered `jobs_router` under `/api`.
+- `TASKS.md`, `CONTEXT.md` — Marked Stage 3 – Task 6 completed and verified.
+### Verified
+- `tests.test_jobs_api` → **6 / 6 OK (0.201s)**.
+- Existing backend regression (`test_skills_api`, `test_ollama_client`, `test_ai_schemas`, `test_ollama_skill_extractor`, `test_resume_ai_integration`) → **52 / 52 OK**.
+- **Total:** **58 / 58 OK**. Zero migrations, zero `.env` changes, Neon untouched, no GitHub push.
+
+---
+
 ## [2026-12-21] — Stage 3 – Task 5: Skills & Skill Graph API
 ### Added
 - `backend/app/schemas/skill.py` — Pydantic response schemas (`SkillEvidenceResponse`, `SkillSummaryResponse`, `SkillListResponse`, `SkillDetailResponse`, `SkillGraphNode`, `SkillGraphEdge`, `SkillGraphResponse`).
