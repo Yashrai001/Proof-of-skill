@@ -1,9 +1,5 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
-/**
- * Placeholder API client for Stage 2 frontend development.
- * Will be connected to live FastAPI endpoints in Stage 3.
- */
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('token');
   const headers = {
@@ -12,14 +8,37 @@ async function request(endpoint, options = {}) {
     ...options.headers,
   };
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    const netError = new Error('Unable to reach the server. Please check your connection.');
+    netError.status = 0;
+    throw netError;
+  }
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: 'Request failed' }));
-    throw new Error(error.detail || 'Request failed');
+    let message = 'Request failed';
+    try {
+      const data = await response.json();
+      if (typeof data?.detail === 'string') {
+        message = data.detail;
+      } else if (Array.isArray(data?.detail) && data.detail.length > 0) {
+        message = data.detail[0]?.msg || 'Invalid request data';
+      }
+    } catch {
+      message = response.statusText || 'Request failed';
+    }
+    const err = new Error(message);
+    err.status = response.status;
+    throw err;
+  }
+
+  if (response.status === 204) {
+    return null;
   }
 
   return response.json();
@@ -33,4 +52,3 @@ export const api = {
 };
 
 export default api;
-

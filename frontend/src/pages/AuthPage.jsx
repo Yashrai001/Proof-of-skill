@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import Dropdown from '../components/common/Dropdown';
@@ -17,10 +18,13 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function AuthPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAuthenticated, isLoading, login, register } = useAuth();
   const isLogin = location.pathname !== '/register';
 
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Login form state
   const [loginData, setLoginData] = useState({
@@ -43,14 +47,20 @@ export default function AuthPage() {
 
   const switchMode = (mode) => {
     setNotice('');
+    setErrorMsg('');
     setLoginErrors({});
     setRegisterErrors({});
     navigate(mode === 'register' ? '/register' : '/login');
   };
 
-  const handleLoginSubmit = (e) => {
+  if (!isLoading && isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setNotice('');
+    setErrorMsg('');
     const errors = {};
     if (!loginData.email.trim()) {
       errors.email = 'Email is required.';
@@ -61,16 +71,24 @@ export default function AuthPage() {
       errors.password = 'Password is required.';
     }
     setLoginErrors(errors);
-    if (Object.keys(errors).length === 0) {
-      setNotice(
-        'Authentication API is not connected yet (Stage 2 frontend). Backend integration will be enabled in Stage 3.'
-      );
+    if (Object.keys(errors).length > 0) return;
+
+    setIsSubmitting(true);
+    try {
+      await login(loginData.email.trim().toLowerCase(), loginData.password);
+      const destination = location.state?.from?.pathname || '/dashboard';
+      navigate(destination, { replace: true });
+    } catch (err) {
+      setErrorMsg(err.message || 'Unable to sign in. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleRegisterSubmit = (e) => {
+  const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setNotice('');
+    setErrorMsg('');
     const errors = {};
     if (!registerData.fullName.trim()) errors.fullName = 'Full name is required.';
     if (!registerData.email.trim()) {
@@ -83,13 +101,21 @@ export default function AuthPage() {
     } else if (registerData.password.length < 8) {
       errors.password = 'Password must be at least 8 characters.';
     }
-    if (!registerData.college.trim()) errors.college = 'College / University is required.';
-    if (!registerData.degree.trim()) errors.degree = 'Degree is required.';
     setRegisterErrors(errors);
-    if (Object.keys(errors).length === 0) {
-      setNotice(
-        'Registration API is not connected yet (Stage 2 frontend). Backend integration will be enabled in Stage 3.'
-      );
+    if (Object.keys(errors).length > 0) return;
+
+    setIsSubmitting(true);
+    try {
+      await register({
+        full_name: registerData.fullName.trim(),
+        email: registerData.email.trim().toLowerCase(),
+        password: registerData.password,
+      });
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setErrorMsg(err.message || 'Unable to create account. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -190,6 +216,15 @@ export default function AuthPage() {
             </button>
           </div>
 
+          {errorMsg && (
+            <div
+              role="alert"
+              className="p-3 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/30 text-[13px] text-[#991B1B]"
+            >
+              {errorMsg}
+            </div>
+          )}
+
           {notice && (
             <div className="p-3 rounded-lg bg-[#EEF2FF] border border-[#4F46E5]/30 text-[13px] text-[#312E81]">
               {notice}
@@ -269,8 +304,8 @@ export default function AuthPage() {
                 </a>
               </div>
 
-              <Button type="submit" className="w-full">
-                Sign In
+              <Button type="submit" disabled={isSubmitting} className="w-full">
+                {isSubmitting ? 'Signing In...' : 'Sign In'}
               </Button>
 
               <p className="text-center text-[13px] text-[#52525B]">
@@ -343,7 +378,7 @@ export default function AuthPage() {
                 </div>
                 <div className="sm:col-span-2">
                   <Input
-                    label="College / University"
+                    label="College / University (Optional)"
                     name="college"
                     type="text"
                     placeholder="IIT Bombay"
@@ -352,21 +387,19 @@ export default function AuthPage() {
                       setRegisterData({ ...registerData, college: e.target.value })
                     }
                     error={registerErrors.college}
-                    required
                   />
                 </div>
                 <Input
-                  label="Degree"
+                  label="Degree (Optional)"
                   name="degree"
                   type="text"
                   placeholder="B.Tech CS"
                   value={registerData.degree}
                   onChange={(e) => setRegisterData({ ...registerData, degree: e.target.value })}
                   error={registerErrors.degree}
-                  required
                 />
                 <Dropdown
-                  label="Graduation Year"
+                  label="Graduation Year (Optional)"
                   name="graduationYear"
                   options={GRAD_YEARS}
                   value={registerData.graduationYear}
@@ -374,10 +407,14 @@ export default function AuthPage() {
                     setRegisterData({ ...registerData, graduationYear: e.target.value })
                   }
                 />
+                <p className="sm:col-span-2 text-[11px] text-[#52525B]">
+                  Education details are optional and are not saved to your account yet. They will
+                  be supported in a future profile update.
+                </p>
               </div>
 
-              <Button type="submit" className="w-full">
-                Create Account
+              <Button type="submit" disabled={isSubmitting} className="w-full">
+                {isSubmitting ? 'Creating Account...' : 'Create Account'}
               </Button>
 
               <p className="text-center text-[13px] text-[#52525B]">

@@ -1,4 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/common/ProtectedRoute';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import DashboardPage from './pages/DashboardPage';
@@ -14,22 +16,94 @@ import ResumeStudioPage from './pages/ResumeStudioPage';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<AuthPage />} />
-        <Route path="/register" element={<AuthPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/settings" element={<ProfileSettingsPage />} />
-        <Route path="/resumes" element={<ResumeAnalysisPage />} />
-        <Route path="/job-analyzer" element={<JobAnalyzerPage />} />
-        <Route path="/skill-graph" element={<SkillGraphPage />} />
-        <Route path="/interview" element={<InterviewPage />} />
-        <Route path="/arena" element={<CodingArenaPage />} />
-        <Route path="/code-defense/:submissionId" element={<CodeDefensePage />} />
-        <Route path="/reports" element={<AssessmentReportsPage />} />
-        <Route path="/resume-studio" element={<ResumeStudioPage />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<AuthPage />} />
+          <Route path="/register" element={<AuthPage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <ProfileSettingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/resumes"
+            element={
+              <ProtectedRoute>
+                <ResumeAnalysisPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/job-analyzer"
+            element={
+              <ProtectedRoute>
+                <JobAnalyzerPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/skill-graph"
+            element={
+              <ProtectedRoute>
+                <SkillGraphPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/interview"
+            element={
+              <ProtectedRoute>
+                <InterviewPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/arena"
+            element={
+              <ProtectedRoute>
+                <CodingArenaPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/code-defense/:submissionId"
+            element={
+              <ProtectedRoute>
+                <CodeDefensePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute>
+                <AssessmentReportsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/resume-studio"
+            element={
+              <ProtectedRoute>
+                <ResumeStudioPage />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

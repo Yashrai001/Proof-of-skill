@@ -4,6 +4,45 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-22] — Stage 3 – Task 9: Skill Graph Frontend Integration
+### Modified
+- `frontend/src/pages/SkillGraphPage.jsx` — Replaced `INITIAL_SKILL_NODES` / `INITIAL_SKILL_EDGES` mock data with live `api.get('/skills/graph')` on mount. Added `Loader`, retryable `ErrorState`, honest `EmptyState` linking to `/resumes`, dynamic node selection (first node or `null`), real `evidence` & `evidence_count` in the inspector, and `401` logout/redirect. Preserved React Flow controls, search, status filters, legend, and Stitch design.
+- `TASKS.md`, `CONTEXT.md` — Reconciled **Task 8** to `COMPLETED AND VERIFIED` (per developer browser confirmation); recorded **Task 9** as `IMPLEMENTED — VERIFICATION PENDING`.
+### Verified
+- `frontend/` production build: `npm run build` → **`✓ built in 549ms`**.
+- Live browser verification for Task 9 **not** yet executed.
+- Backend, DB, migrations, `.env`, Stitch designs, and GitHub untouched.
+
+---
+
+## [2026-12-22] — Stage 3 – Task 8: Job Analyzer Frontend Integration
+### Modified
+- `frontend/src/pages/JobAnalyzerPage.jsx` — Replaced mock `setTimeout` and `SAMPLE_MATCH_RESULT` with live `api.post('/jobs/analyze', payload)`. Initialized `result = null` with clean empty state, added optional labels & 20–12,000 char validation, mapped all 5 backend status buckets into the 3 Stitch cards (`Verified Skills`, `Partial & Unverified` with distinct status labels, `Missing Skills`), added subtle `ai_used` badge, derived honest client-side recommended next steps linking to `/interview` and `/arena` (zero fabricated deltas/scores), and handled `401` (`logout()` + `/login`), `422`, `500`, and network errors.
+- `TASKS.md`, `CONTEXT.md` — Reconciled **Task 7** to `COMPLETED AND VERIFIED` (per developer browser verification confirmation); recorded **Task 8** as `IMPLEMENTED — VERIFICATION PENDING`.
+### Verified
+- `frontend/` production build: `npm run build` → **`✓ built in 733ms`**.
+- Live browser click-through for Task 8 **not** yet executed.
+- Backend, DB, migrations, `.env`, Stitch designs, and GitHub untouched.
+
+---
+
+## [2026-12-22] — Stage 3 – Task 7: Frontend Authentication Integration
+### Added
+- `frontend/src/context/AuthContext.jsx` — `AuthProvider` and `useAuth` hook managing `token` (`localStorage.getItem('token')`), `/auth/me` hydration on startup, `login`, `register` (auto-login after `POST /api/auth/register`), and `logout`.
+- `frontend/src/components/common/ProtectedRoute.jsx` — Shows existing `Loader` during hydration, redirects unauthenticated users to `/login` preserving `state.from`.
+### Modified
+- `frontend/src/services/api.js` — Exposes HTTP `status` on thrown `Error`, handles JSON/FastAPI validation arrays/non-JSON/network errors safely.
+- `frontend/src/App.jsx` — Wrapped app in `<AuthProvider>` and protected all 10 workspace routes (keeping `/`, `/login`, `/register` public).
+- `frontend/src/pages/AuthPage.jsx` — Connected live `login`/`register`, added loading/disabled submit states & real error alert, redirected authenticated users to `/dashboard`, made `college`/`degree`/`graduationYear` optional with clear note (not sent to backend). Preserved Stitch design.
+- `frontend/src/components/layout/Navbar.jsx` — Displays authenticated user's real email/name and adds a matching `Logout` button.
+- `TASKS.md`, `CONTEXT.md` — Recorded Task 7 as `IMPLEMENTED — VERIFICATION PENDING`.
+### Verified
+- `frontend/` production build: `npm run build` → **`✓ built in 717ms`**.
+- Live browser/API E2E verification **not** yet executed.
+- Backend, DB, migrations, `.env`, Stitch designs, and GitHub untouched.
+
+---
+
 ## [2026-12-22] — Stage 3 – Task 6: Stateless Job Analyzer & Skill Gap API
 ### Added
 - `backend/app/schemas/job.py` — `JobAnalyzeRequest` (strict validation, `description` 20–12,000 chars, optional `title`/`company` max 200 chars), `JobSkillItem`, `JobMatchItem`, `JobMatchCounts`, `JobAnalyzeResponse`.
