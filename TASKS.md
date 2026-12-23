@@ -50,5 +50,6 @@
 - [x] **Stage 3 – Task 7:** Frontend Authentication Integration (`AuthContext.jsx`, `ProtectedRoute.jsx`, `api.js`, `App.jsx`, `AuthPage.jsx`, `Navbar.jsx`) — **COMPLETED AND VERIFIED** (`npm run build` passed in `717ms`; live API & manual browser verification confirmed by developer)
 - [x] **Stage 3 – Task 8:** Job Analyzer Frontend Integration (`frontend/src/pages/JobAnalyzerPage.jsx` → `POST /api/jobs/analyze`) — **COMPLETED AND VERIFIED** (`npm run build` passed in `733ms`; manual browser verification confirmed by developer)
 - [x] **Stage 3 – Task 9:** Skill Graph Frontend Integration (`frontend/src/pages/SkillGraphPage.jsx` → `GET /api/skills/graph`) — **IMPLEMENTED — VERIFICATION PENDING** (`npm run build` passed in `549ms`; live browser verification pending)
+- [x] **Stage 3 – Task 10:** Resume Analysis Frontend Integration (`frontend/src/pages/ResumeAnalysisPage.jsx` + `api.js` `postFormData` → `/resumes/upload`, `/extract`, `/parse`) — **IMPLEMENTED — VERIFICATION PENDING** (`npm run build` passed in `863ms`; zero mock data; live browser upload/parse test pending)
 - [ ] Run `pytest` suite and integrate live APIs with `frontend/`
 - [ ] Deploy FE (Cloudflare Pages), DB (Neon), BE (Render)

@@ -4,6 +4,18 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-22] — Stage 3 – Task 10: Resume Analysis Frontend Integration (Real Pipeline)
+### Modified
+- `frontend/src/services/api.js` — Added `postFormData(endpoint, formData)` helper (omits `Content-Type` so browser generates multipart boundary; preserves Bearer token and error handling) and made `api.post(endpoint)` safe with no body.
+- `frontend/src/pages/ResumeAnalysisPage.jsx` — Completely removed mock `EXTRACTED_SKILLS_SAMPLE`, `INITIAL_EXTRACTED_RESUME`, `SAMPLE_RESUME_FILE`, `IMPROVEMENT_SUGGESTIONS`, and `setTimeout`. Implemented real 3-step pipeline: `POST /api/resumes/upload` (PDF/DOCX, non-empty, max 5 MB) → `POST /api/resumes/{id}/extract` (handles `ocr_required`) → `POST /api/resumes/{id}/parse` (renders all 6 real sections + extracted skills via `StatusBadge`, honest empty states, `401` logout/redirect, links to `/skill-graph` and `/job-analyzer`).
+- `TASKS.md`, `CONTEXT.md` — Recorded Task 10 as `IMPLEMENTED — VERIFICATION PENDING`.
+### Verified
+- `frontend/` production build: `npm run build` → **`✓ built in 863ms`**.
+- Live browser PDF/DOCX upload & parse verification **not** yet executed.
+- Backend, DB, migrations, `.env`, Stitch designs, and GitHub untouched.
+
+---
+
 ## [2026-12-22] — Stage 3 – Task 9: Skill Graph Frontend Integration
 ### Modified
 - `frontend/src/pages/SkillGraphPage.jsx` — Replaced `INITIAL_SKILL_NODES` / `INITIAL_SKILL_EDGES` mock data with live `api.get('/skills/graph')` on mount. Added `Loader`, retryable `ErrorState`, honest `EmptyState` linking to `/resumes`, dynamic node selection (first node or `null`), real `evidence` & `evidence_count` in the inspector, and `401` logout/redirect. Preserved React Flow controls, search, status filters, legend, and Stitch design.
