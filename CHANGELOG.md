@@ -4,6 +4,31 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-24] — Stage 3 – Task 12: Dashboard Frontend Integration
+### Modified
+- `frontend/src/pages/DashboardPage.jsx` — Removed all `dashboardMockData.js` imports. Connected to `GET /api/skills`, `GET /api/resumes`, and `AuthContext` user info. Added dynamic KPI cards, real SVG donut chart for verification tiers, real latest-resume status card, honest empty state for assessments, `Loader`, retryable `ErrorState`, and `401` logout/redirect.
+- `TASKS.md`, `CONTEXT.md` — Reconciled **Tasks 9 & 10** to `COMPLETED AND VERIFIED` (per developer confirmation); recorded **Task 12** as `IMPLEMENTED — VERIFICATION PENDING`.
+### Verified
+- Backend, DB, migrations, `.env`, Stitch designs, and GitHub untouched.
+
+---
+
+## [2026-12-23] — Stage 3 – Task 11: Resume Retrieval & Frontend Persistence
+### Added
+- `backend/app/schemas/resume.py` — `ResumeSummaryResponse`, `ResumeDetailResponse` (no `storage_key` or server paths exposed).
+- `backend/app/api/resumes.py` — JWT-protected `GET /api/resumes` (user-scoped, `created_at DESC`) and `GET /api/resumes/{resume_id}` (ownership `404`, returns persisted `parsed_data`).
+- `backend/tests/test_resumes_retrieval.py` — 4 isolated SQLite tests covering newest-first ordering, cross-user isolation, `404`, `parsed_data` retrieval, zero `storage_key` exposure, and route registration.
+### Modified
+- `frontend/src/pages/ResumeAnalysisPage.jsx` — Added `useEffect()` mount hydration calling `GET /api/resumes` → `GET /api/resumes/{id}`, separating `selectedFile` vs `savedResume` vs `resumeId` vs `parsed`, with loading, unparsed-resume banner, and `401` logout/redirect handling.
+- `TASKS.md`, `CONTEXT.md` — Closed **Task 11** as `COMPLETED AND VERIFIED`.
+### Verified
+- Backend regression: **`62 / 62 OK (1.946s)`** (`test_resumes_retrieval` 4/4 + 58 existing).
+- Frontend production build: `npm run build` → **`✓ built in 1.02s`**.
+- Manual browser verification (confirmed by developer): uploaded resume persists after navigating away and returning to `/resumes`, remains visible after browser refresh, and extracted skills appear correctly in `/skill-graph`.
+- Zero migrations, `.env` untouched, Neon untouched, no GitHub push.
+
+---
+
 ## [2026-12-22] — Stage 3 – Task 10: Resume Analysis Frontend Integration (Real Pipeline)
 ### Modified
 - `frontend/src/services/api.js` — Added `postFormData(endpoint, formData)` helper (omits `Content-Type` so browser generates multipart boundary; preserves Bearer token and error handling) and made `api.post(endpoint)` safe with no body.

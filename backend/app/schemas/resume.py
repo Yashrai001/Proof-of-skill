@@ -40,3 +40,19 @@ class ResumeParseResponse(BaseModel):
     skills: list[dict[str, str]]
     warnings: list[str] = []
 
+
+class ResumeSummaryResponse(BaseModel):
+    id: uuid.UUID
+    title: str
+    original_filename: str | None = None
+    file_type: str | None = None
+    file_size_bytes: int | None = None
+    upload_status: str
+    has_parsed_data: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class ResumeDetailResponse(ResumeSummaryResponse):
+    parsed_data: dict | None = None
+

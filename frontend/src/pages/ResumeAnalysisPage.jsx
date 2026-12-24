@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import Card from '../components/common/Card';
@@ -33,6 +33,8 @@ export default function ResumeAnalysisPage() {
   const { logout } = useAuth();
 
   const [selectedFile, setSelectedFile] = useState(null);
+  const [savedResume, setSavedResume] = useState(null);
+  const [isLoadingSaved, setIsLoadingSaved] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [stage, setStage] = useState(''); // '', 'uploading', 'extracting', 'parsing', 'done'
@@ -42,14 +44,53 @@ export default function ResumeAnalysisPage() {
 
   const isProcessing = stage === 'uploading' || stage === 'extracting' || stage === 'parsing';
 
-  const handleAuthError = (err) => {
-    if (err.status === 401) {
-      logout();
-      navigate('/login', { replace: true });
-      return true;
+  const handleAuthError = useCallback(
+    (err) => {
+      if (err.status === 401) {
+        logout();
+        navigate('/login', { replace: true });
+        return true;
+      }
+      return false;
+    },
+    [logout, navigate]
+  );
+
+  const loadSavedResume = useCallback(async () => {
+    setIsLoadingSaved(true);
+    try {
+      const list = await api.get('/resumes');
+      if (!Array.isArray(list) || list.length === 0) {
+        return;
+      }
+      const latest = list[0];
+      const detail = await api.get(`/resumes/${latest.id}`);
+      setSavedResume(detail);
+      setResumeId(detail.id);
+      if (detail.parsed_data) {
+        setParsed({
+          resume_id: detail.id,
+          filename: detail.original_filename || detail.title,
+          file_type: detail.file_type,
+          ...detail.parsed_data,
+          warnings: detail.parsed_data.warnings || [],
+        });
+      }
+    } catch (err) {
+      if (handleAuthError(err)) return;
+      if (err.status === 0) {
+        setErrorMsg('Unable to reach the backend server to load your saved resume.');
+      } else {
+        setErrorMsg(err.message || 'Failed to load previously uploaded resume.');
+      }
+    } finally {
+      setIsLoadingSaved(false);
     }
-    return false;
-  };
+  }, [handleAuthError]);
+
+  useEffect(() => {
+    loadSavedResume();
+  }, [loadSavedResume]);
 
   const validateAndSetFile = (file) => {
     setErrorMsg('');
@@ -126,6 +167,15 @@ export default function ResumeAnalysisPage() {
       setStage('parsing');
       const parseData = await api.post(`/resumes/${newResumeId}/parse`);
       setParsed(parseData);
+      setSavedResume({
+        id: newResumeId,
+        original_filename: uploaded.original_filename || selectedFile.name,
+        title: uploaded.title || selectedFile.name,
+        file_type: uploaded.file_type,
+        file_size_bytes: uploaded.file_size_bytes,
+        upload_status: uploaded.upload_status,
+        has_parsed_data: true,
+      });
       setStage('done');
     } catch (err) {
       setStage('');
@@ -287,8 +337,28 @@ export default function ResumeAnalysisPage() {
           </Card>
         )}
 
+        {/* Loading saved resume */}
+        {isLoadingSaved && (
+          <Card className="bg-[#EEF2FF] border-[#4F46E5]/30">
+            <Loader label="Checking for previously uploaded resume..." />
+          </Card>
+        )}
+
+        {/* Saved unparsed resume banner */}
+        {!isLoadingSaved && !isProcessing && savedResume && !parsed && (
+          <Card className="bg-[#F8F8FA] border-[#E4E4E7]">
+            <p className="text-[13px] text-[#111827]">
+              Saved resume found:{' '}
+              <span className="font-semibold">
+                {savedResume.original_filename || savedResume.title}
+              </span>{' '}
+              (not yet parsed).
+            </p>
+          </Card>
+        )}
+
         {/* Empty State before analysis */}
-        {!isProcessing && !parsed && (
+        {!isLoadingSaved && !isProcessing && !parsed && (
           <Card>
             <EmptyState
               title="No parsed resume yet"

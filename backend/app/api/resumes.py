@@ -13,8 +13,10 @@ from app.models.skill import Skill, SkillStatus
 from app.models.skill_evidence import SkillEvidence
 from app.models.user import User
 from app.schemas.resume import (
+    ResumeDetailResponse,
     ResumeExtractionResponse,
     ResumeParseResponse,
+    ResumeSummaryResponse,
     ResumeUploadResponse,
 )
 from app.services.ollama_skill_extractor import extract_skills_with_ollama
@@ -23,6 +25,70 @@ from app.services.resume_parser import parse_resume_text
 from app.services.resume_storage import remove_stored_file, save_resume_file
 
 router = APIRouter(prefix="/resumes", tags=["Resumes"])
+
+
+@router.get(
+    "",
+    response_model=list[ResumeSummaryResponse],
+    summary="List uploaded resumes belonging to the authenticated user",
+)
+def list_resumes(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[ResumeSummaryResponse]:
+    resumes = db.scalars(
+        select(Resume)
+        .where(Resume.user_id == current_user.id)
+        .order_by(Resume.created_at.desc(), Resume.id)
+    ).all()
+
+    return [
+        ResumeSummaryResponse(
+            id=r.id,
+            title=r.title,
+            original_filename=r.original_filename,
+            file_type=r.file_type,
+            file_size_bytes=r.file_size_bytes,
+            upload_status=r.upload_status,
+            has_parsed_data=r.parsed_data is not None,
+            created_at=r.created_at,
+            updated_at=r.updated_at,
+        )
+        for r in resumes
+    ]
+
+
+@router.get(
+    "/{resume_id}",
+    response_model=ResumeDetailResponse,
+    summary="Get a single uploaded resume and its persisted parsed data",
+)
+def get_resume(
+    resume_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ResumeDetailResponse:
+    resume = db.scalar(
+        select(Resume).where(Resume.id == resume_id, Resume.user_id == current_user.id)
+    )
+    if resume is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Resume not found.",
+        )
+
+    return ResumeDetailResponse(
+        id=resume.id,
+        title=resume.title,
+        original_filename=resume.original_filename,
+        file_type=resume.file_type,
+        file_size_bytes=resume.file_size_bytes,
+        upload_status=resume.upload_status,
+        has_parsed_data=resume.parsed_data is not None,
+        parsed_data=resume.parsed_data,
+        created_at=resume.created_at,
+        updated_at=resume.updated_at,
+    )
 
 
 def _merge_skills(
