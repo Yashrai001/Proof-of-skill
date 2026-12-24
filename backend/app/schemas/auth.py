@@ -55,3 +55,19 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     user: UserResponse
 
+
+class UpdateProfileRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    full_name: str = Field(..., min_length=1, max_length=255)
+
+    @field_validator("full_name", mode="before")
+    @classmethod
+    def validate_full_name(cls, value: object) -> object:
+        if isinstance(value, str):
+            trimmed = value.strip()
+            if not trimmed:
+                raise ValueError("Full name cannot be empty")
+            return trimmed
+        return value
+

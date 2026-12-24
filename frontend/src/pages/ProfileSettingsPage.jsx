@@ -1,88 +1,138 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import Modal from '../components/common/Modal';
-
-const INITIAL_PROFILE = {
-  fullName: 'Aarav Mehta',
-  email: 'aarav.mehta@iitb.ac.in',
-  institution: 'IIT Bombay',
-  graduationYear: '2026',
-  shareSkillGraph: true,
-  require2FA: true,
-};
-
-const CAREER_INTERESTS = [
-  { label: 'Backend Engineering', active: true },
-  { label: 'Distributed Systems', active: true },
-  { label: 'AI Infrastructure', active: false },
-];
-
-const CONNECTED_PROFILES = [
-  { name: 'GitHub', url: 'github.com/aaravmehta', status: 'Connected' },
-  { name: 'LinkedIn', url: 'linkedin.com/in/aaravmehta', status: 'Connected' },
-];
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function ProfileSettingsPage() {
-  const [savedProfile, setSavedProfile] = useState(INITIAL_PROFILE);
-  const [form, setForm] = useState(INITIAL_PROFILE);
+  const navigate = useNavigate();
+  const { user, updateUser, logout } = useAuth();
+
+  const [fullName, setFullName] = useState(user?.full_name || '');
   const [errors, setErrors] = useState({});
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [notice, setNotice] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
-  const isDirty = JSON.stringify(form) !== JSON.stringify(savedProfile);
-
-  const handleSave = () => {
-    setNotice('');
-    const nextErrors = {};
-    if (!form.fullName.trim()) nextErrors.fullName = 'Full name is required.';
-    if (!form.email.trim()) {
-      nextErrors.email = 'University email is required.';
-    } else if (!EMAIL_REGEX.test(form.email.trim())) {
-      nextErrors.email = 'Please enter a valid email address.';
+  useEffect(() => {
+    if (user?.full_name !== undefined) {
+      setFullName(user.full_name || '');
     }
-    if (!form.institution.trim()) nextErrors.institution = 'Institution is required.';
-    if (!form.graduationYear.trim()) nextErrors.graduationYear = 'Graduation year is required.';
+  }, [user?.full_name]);
 
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+  const isDirty = fullName.trim() !== (user?.full_name || '').trim();
+  const initials = (user?.full_name || user?.email || 'U')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('');
 
-    setSavedProfile(form);
-    setNotice(
-      'Changes saved locally for this preview. Backend persistence will be connected in Stage 3.'
-    );
+  const handleSave = async (e) => {
+    if (e) e.preventDefault();
+    if (isSaving) return;
+
+    setNotice('');
+    setErrorMsg('');
+    const trimmed = fullName.trim();
+    if (!trimmed) {
+      setErrors({ fullName: 'Full name is required.' });
+      return;
+    }
+    if (trimmed.length > 255) {
+      setErrors({ fullName: 'Full name must be 255 characters or fewer.' });
+      return;
+    }
+
+    setErrors({});
+    setIsSaving(true);
+    try {
+      const updated = await api.patch('/auth/me', { full_name: trimmed });
+      updateUser(updated);
+      setFullName(updated.full_name);
+      setNotice('Profile updated successfully.');
+    } catch (err) {
+      if (err.status === 401) {
+        logout();
+        navigate('/login', { replace: true });
+        return;
+      }
+      if (err.status === 0) {
+        setErrorMsg('Unable to reach the backend server. Please verify it is running.');
+      } else {
+        setErrorMsg(err.message || 'Failed to update profile. Please try again.');
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
-    setForm(savedProfile);
+    setFullName(user?.full_name || '');
     setErrors({});
-    setNotice('Unsaved changes discarded.');
+    setNotice('');
+    setErrorMsg('');
   };
 
-  const handleCopyProofLink = () => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText('https://proofofskill.dev/u/aaravmehta').catch(() => {});
+  const handleConfirmDelete = async () => {
+    if (isDeleting) return;
+    setErrorMsg('');
+    setIsDeleting(true);
+    try {
+      await api.delete('/auth/me');
+      logout();
+      navigate('/login', { replace: true });
+    } catch (err) {
+      setDeleteModalOpen(false);
+      if (err.status === 401) {
+        logout();
+        navigate('/login', { replace: true });
+        return;
+      }
+      if (err.status === 0) {
+        setErrorMsg('Unable to reach the backend server. Account was not deleted.');
+      } else {
+        setErrorMsg(err.message || 'Failed to delete account. Please try again.');
+      }
+    } finally {
+      setIsDeleting(false);
     }
-    setNotice(
-      'Sample public proof link copied. Live public profiles will be enabled in Stage 3.'
-    );
   };
 
   return (
-    <MainLayout userEmail={savedProfile.email}>
+    <MainLayout>
       <div className="flex flex-col gap-6">
+        {errorMsg && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[#FEF2F2] border border-[#DC2626]/30 text-[13px] text-[#991B1B]"
+          >
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={() => setErrorMsg('')}
+              aria-label="Dismiss error"
+              className="text-[#991B1B] hover:opacity-70 cursor-pointer font-medium"
+            >
+              &times;
+            </button>
+          </div>
+        )}
+
         {notice && (
-          <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[#EEF2FF] border border-[#4F46E5]/30 text-[13px] text-[#312E81]">
+          <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[#ECFDF5] border border-[#059669]/30 text-[13px] text-[#065F46]">
             <span>{notice}</span>
             <button
               type="button"
               onClick={() => setNotice('')}
               aria-label="Dismiss notice"
-              className="text-[#312E81] hover:opacity-70 cursor-pointer font-medium"
+              className="text-[#065F46] hover:opacity-70 cursor-pointer font-medium"
             >
               &times;
             </button>
@@ -96,20 +146,20 @@ export default function ProfileSettingsPage() {
               Profile &amp; Settings
             </h1>
             <p className="text-[14px] text-[#52525B]">
-              Manage your verified candidate identity, academic credentials, and privacy controls.
+              Manage your authenticated account details and security controls.
             </p>
           </div>
           <div className="flex items-center gap-2">
             {isDirty && (
-              <Button variant="secondary" onClick={handleCancel}>
+              <Button variant="secondary" disabled={isSaving} onClick={handleCancel}>
                 Cancel
               </Button>
             )}
-            <Button onClick={handleSave} className="gap-1.5">
+            <Button disabled={isSaving || !isDirty} onClick={handleSave} className="gap-1.5">
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 save
               </span>
-              <span>Save Profile</span>
+              <span>{isSaving ? 'Saving...' : 'Save Profile'}</span>
             </Button>
           </div>
         </section>
@@ -118,179 +168,97 @@ export default function ProfileSettingsPage() {
         <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-full bg-[#EEF2FF] text-[#312E81] flex items-center justify-center shrink-0">
-              <span className="font-headline text-[18px] font-semibold">AM</span>
+              <span className="font-headline text-[18px] font-semibold">{initials}</span>
             </div>
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="font-headline text-[18px] font-semibold text-[#111827]">
-                  {savedProfile.fullName}
-                </h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] text-[11px] font-medium whitespace-nowrap">
-                  14 Verified Skills
-                </span>
-              </div>
-              <p className="text-[13px] text-[#52525B]">
-                B.Tech Computer Science · {savedProfile.institution} (Class of{' '}
-                {savedProfile.graduationYear})
-              </p>
+            <div className="flex flex-col gap-0.5">
+              <h2 className="font-headline text-[18px] font-semibold text-[#111827]">
+                {user?.full_name || 'Account'}
+              </h2>
+              <p className="text-[13px] text-[#52525B]">{user?.email}</p>
             </div>
           </div>
-          <Button
-            variant="secondary"
-            onClick={handleCopyProofLink}
-            className="whitespace-nowrap self-start sm:self-center"
-          >
-            Copy Public Proof Link
-          </Button>
         </Card>
 
         {/* Settings Grid */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          {/* Personal & Academic Details */}
-          <Card className="flex flex-col gap-4">
-            <h2 className="text-[15px] font-semibold text-[#111827]">
-              Personal &amp; Academic Details
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Personal Details */}
+          <Card>
+            <form onSubmit={handleSave} className="flex flex-col gap-4" noValidate>
+              <h2 className="text-[15px] font-semibold text-[#111827]">Personal Details</h2>
               <Input
                 label="Full Name"
                 name="fullName"
-                value={form.fullName}
-                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
                 error={errors.fullName}
+                required
               />
               <Input
-                label="University Email"
+                label="Email Address (Read-only)"
                 name="email"
                 type="email"
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-                error={errors.email}
+                value={user?.email || ''}
+                disabled
               />
-              <Input
-                label="Institution"
-                name="institution"
-                value={form.institution}
-                onChange={(e) => setForm({ ...form, institution: e.target.value })}
-                error={errors.institution}
-              />
-              <Input
-                label="Graduation Year"
-                name="graduationYear"
-                value={form.graduationYear}
-                onChange={(e) => setForm({ ...form, graduationYear: e.target.value })}
-                error={errors.graduationYear}
-                className="tabular-nums"
-              />
-            </div>
-
-            <div className="flex flex-col gap-2 pt-3 border-t border-[#E4E4E7]">
-              <span className="text-[12px] font-medium text-[#111827]">Career Interests</span>
-              <div className="flex flex-wrap gap-1.5">
-                {CAREER_INTERESTS.map((interest) => (
-                  <span
-                    key={interest.label}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium ${
-                      interest.active
-                        ? 'bg-[#EEF2FF] text-[#312E81]'
-                        : 'bg-[#F4F4F6] text-[#52525B]'
-                    }`}
-                  >
-                    {interest.label}
-                  </span>
-                ))}
-              </div>
-            </div>
+              <p className="text-[12px] text-[#71717A]">
+                Education details, public proof links, connected OAuth profiles, and 2FA are
+                not yet available and will be added in a future update.
+              </p>
+            </form>
           </Card>
 
-          {/* Connected Profiles & Security/Privacy */}
-          <div className="flex flex-col gap-4">
-            <Card className="flex flex-col gap-4">
-              <h2 className="text-[15px] font-semibold text-[#111827]">Connected Profiles</h2>
-              <div className="flex flex-col gap-2">
-                {CONNECTED_PROFILES.map((profile) => (
-                  <div
-                    key={profile.name}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[#E4E4E7] bg-[#F8F8FA]"
-                  >
-                    <div>
-                      <div className="text-[13px] font-medium text-[#111827]">{profile.name}</div>
-                      <div className="font-mono text-[12px] text-[#52525B]">{profile.url}</div>
-                    </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] text-[11px] font-medium whitespace-nowrap">
-                      {profile.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            <Card className="flex flex-col gap-4">
-              <h2 className="text-[15px] font-semibold text-[#111827]">
-                Account, Security &amp; Privacy
-              </h2>
-              <div className="flex flex-col gap-2.5">
-                <label className="flex items-center justify-between gap-4 cursor-pointer">
-                  <span className="text-[13px] text-[#111827]">
-                    Publicly share Verified Skill Graph with recruiters
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={form.shareSkillGraph}
-                    onChange={(e) => setForm({ ...form, shareSkillGraph: e.target.checked })}
-                    className="rounded border-[#E4E4E7] text-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]"
-                  />
-                </label>
-                <label className="flex items-center justify-between gap-4 cursor-pointer">
-                  <span className="text-[13px] text-[#111827]">
-                    Require 2FA for assessment exports
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={form.require2FA}
-                    onChange={(e) => setForm({ ...form, require2FA: e.target.checked })}
-                    className="rounded border-[#E4E4E7] text-[#4F46E5] focus:ring-1 focus:ring-[#4F46E5]"
-                  />
-                </label>
-              </div>
-              <div className="pt-4 border-t border-[#E4E4E7] flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-[13px] text-[#52525B]">
-                  Permanently remove account &amp; evidence
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setDeleteModalOpen(true)}
-                  className="px-4 py-1.5 rounded-lg bg-[#FEF2F2] text-[#991B1B] text-[12px] font-medium hover:bg-[#DC2626] hover:text-white transition-colors cursor-pointer"
-                >
-                  Delete Account
-                </button>
-              </div>
-            </Card>
-          </div>
+          {/* Danger Zone */}
+          <Card className="border-[#DC2626]/30 flex flex-col gap-4">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[#991B1B]">Delete Account</h2>
+              <p className="text-[13px] text-[#52525B] mt-1">
+                Permanently delete your Proof-of-Skill account and all associated resumes,
+                skills, and evidence. This action cannot be undone.
+              </p>
+            </div>
+            <div className="self-start">
+              <Button
+                variant="danger"
+                onClick={() => setDeleteModalOpen(true)}
+                disabled={isDeleting}
+              >
+                Delete Account
+              </Button>
+            </div>
+          </Card>
         </section>
-      </div>
 
-      <Modal
-        isOpen={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        title="Delete Account"
-        description="This action is not connected yet."
-        cancelLabel="Close"
-        confirmLabel="Understood"
-        confirmVariant="danger"
-        onConfirm={() => {
-          setDeleteModalOpen(false);
-          setNotice(
-            'Account deletion is disabled in Stage 2 frontend preview. It will be implemented with Stage 3 backend APIs.'
-          );
-        }}
-      >
-        <p className="text-[13px] text-[#52525B]">
-          Once the backend is connected, deleting your account will permanently remove your
-          profile, resumes, assessments, and verified evidence.
-        </p>
-      </Modal>
+        {/* Confirmation Modal */}
+        <Modal
+          isOpen={deleteModalOpen}
+          onClose={() => !isDeleting && setDeleteModalOpen(false)}
+          title="Confirm Account Deletion"
+        >
+          <div className="flex flex-col gap-4">
+            <p className="text-[13px] text-[#52525B]">
+              Are you sure you want to permanently delete{' '}
+              <span className="font-semibold text-[#111827]">{user?.email}</span>? All of your
+              resumes, extracted skills, and records will be permanently removed.
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                variant="secondary"
+                disabled={isDeleting}
+                onClick={() => setDeleteModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                disabled={isDeleting}
+                onClick={handleConfirmDelete}
+              >
+                {isDeleting ? 'Deleting...' : 'Yes, Delete Permanently'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      </div>
     </MainLayout>
   );
 }
-

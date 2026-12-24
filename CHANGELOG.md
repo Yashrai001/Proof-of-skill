@@ -4,11 +4,32 @@ All significant changes to the project are documented in this file.
 
 ---
 
+## [2026-12-24] — Stage 3 – Task 13: Profile Settings API & Frontend Integration
+### Added
+- `backend/app/schemas/auth.py` — `UpdateProfileRequest` (`full_name` only, `extra="forbid"`, `strict=True`, trimmed non-empty 1–255 chars).
+- `backend/app/api/auth.py` — JWT-protected `PATCH /api/auth/me` (updates only `full_name`) and `DELETE /api/auth/me` (`204 No Content`, atomic cascade delete).
+- `backend/tests/test_profile_api.py` — 3 isolated SQLite tests covering `PATCH` success/isolation, validation/protected fields, and `DELETE` cascade + login blocked.
+### Modified
+- `frontend/src/services/api.js` — Added `api.patch()`.
+- `frontend/src/context/AuthContext.jsx` — Added `updateUser()` helper.
+- `frontend/src/pages/ProfileSettingsPage.jsx` — Connected to real `AuthContext` user data, `PATCH /api/auth/me` save flow, explicit confirmation `Modal` for `DELETE /api/auth/me`, read-only email, and clear note for unsupported features (education, proof links, OAuth, 2FA).
+- `TASKS.md`, `CONTEXT.md` — Recorded Task 13 as `IMPLEMENTED — VERIFICATION PENDING`.
+### Verified
+- Backend regression: **`65 / 65 OK (2.803s)`** (`test_profile_api` 3/3 + 62 existing).
+- Frontend production build: `npm run build` → **`✓ built in 363ms`**.
+- Live browser verification **pending**.
+- Zero migrations, `.env` untouched, Neon untouched, no GitHub push.
+
+---
+
 ## [2026-12-24] — Stage 3 – Task 12: Dashboard Frontend Integration
 ### Modified
 - `frontend/src/pages/DashboardPage.jsx` — Removed all `dashboardMockData.js` imports. Connected to `GET /api/skills`, `GET /api/resumes`, and `AuthContext` user info. Added dynamic KPI cards, real SVG donut chart for verification tiers, real latest-resume status card, honest empty state for assessments, `Loader`, retryable `ErrorState`, and `401` logout/redirect.
-- `TASKS.md`, `CONTEXT.md` — Reconciled **Tasks 9 & 10** to `COMPLETED AND VERIFIED` (per developer confirmation); recorded **Task 12** as `IMPLEMENTED — VERIFICATION PENDING`.
+- `TASKS.md`, `CONTEXT.md` — Closed **Task 12** as `COMPLETED AND VERIFIED` (and reconciled **Tasks 9 & 10** to `COMPLETED AND VERIFIED`).
 ### Verified
+- `frontend/` production build: `npm run build` → **`✓ built in 752ms`**.
+- **Code-level verification:** Confirmed real KPI/donut calculations from `GET /api/skills`, latest resume `has_parsed_data` from `GET /api/resumes`, honest empty states, and `err.status` (`0` / `401`) error/auth handling.
+- **Manual browser verification (confirmed by developer):** Backend and frontend started successfully; dashboard displayed real authenticated data correctly in the browser.
 - Backend, DB, migrations, `.env`, Stitch designs, and GitHub untouched.
 
 ---

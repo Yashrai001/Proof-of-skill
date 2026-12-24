@@ -55,6 +55,7 @@ export const api = {
   postFormData: (endpoint, formData) =>
     request(endpoint, { method: 'POST', body: formData }),
   put: (endpoint, body) => request(endpoint, { method: 'PUT', body: JSON.stringify(body) }),
+  patch: (endpoint, body) => request(endpoint, { method: 'PATCH', body: JSON.stringify(body) }),
   delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
 };
 
